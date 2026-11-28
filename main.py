@@ -66,7 +66,9 @@ def tambah_anggota(sistem: SistemHadir) -> None:
         return
     id_anggota = minta_teks("ID anggota   : ")
     nama = minta_teks("Nama anggota : ")
-    sistem.tambah_anggota(Anggota(id_anggota, nama, divisi))
+    anggota = Anggota(id_anggota, nama, divisi)
+    sistem.tambah_anggota(anggota)
+    divisi.tambah_anggota(anggota)
     print("  Anggota berhasil ditambahkan.")
 
 
