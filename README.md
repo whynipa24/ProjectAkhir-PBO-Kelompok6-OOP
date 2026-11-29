@@ -58,6 +58,8 @@ ProjectAkhir-PBO-Kelompok6-OOP/
 ```bash
 python main.py
 ```
+Program hanya memakai library standar Python, jadi tidak ada yang perlu dipasang.
+Data disimpan di memori, jadi hilang saat program ditutup.
 
 ## Status Pengembangan
 
