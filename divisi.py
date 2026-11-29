@@ -1,4 +1,3 @@
-"""divisi.py - Class Divisi (tugas: Wahyuni)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
