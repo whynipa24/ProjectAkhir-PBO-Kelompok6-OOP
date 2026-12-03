@@ -7,7 +7,7 @@ class Kegiatan(ABC):
         if not id_kegiatan or not nama or not periode:
             raise ValueError("ID, nama, dan periode kegiatan tidak boleh kosong.")
         if not isinstance(tanggal, date):
-            raise ValueError("Tanggal harus berupa objek date.")
+            raise TypeError("Tanggal harus berupa objek date.")
         self._id_kegiatan = id_kegiatan
         self._nama = nama
         self._tanggal = tanggal
