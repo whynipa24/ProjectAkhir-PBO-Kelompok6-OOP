@@ -2,97 +2,124 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import rekap as modul_rekap  # alias: supaya tidak tertimpa variabel 'rekap' di blok uji
 from absensi import Absensi
+from repositori_memori import RepositoriMemori
 
 if TYPE_CHECKING:
     from anggota import Anggota
     from divisi import Divisi
     from kegiatan import Kegiatan
+    from repositori import Repositori
 
 
 class SistemHadir:
-    def __init__(self):
-        self._daftar_kegiatan: list[Kegiatan] = []
-        self._daftar_divisi: list[Divisi] = []
-        self._daftar_anggota: list[Anggota] = []
-        self._daftar_absensi: list[Absensi] = []
+    def __init__(self, repositori: Repositori | None = None):
+        # Kalau tidak diberi gudang, pakai gudang memori (perilaku M2 tetap sama)
+        self._repo = repositori if repositori is not None else RepositoriMemori()
 
+    # ---------- daftar (selalu mengembalikan salinan) ----------
     @property
     def daftar_kegiatan(self) -> list:
-        return list(self._daftar_kegiatan)
+        return self._repo.semua("kegiatan")
 
     @property
     def daftar_divisi(self) -> list:
-        return list(self._daftar_divisi)
+        return self._repo.semua("divisi")
 
     @property
     def daftar_anggota(self) -> list:
-        return list(self._daftar_anggota)
+        return self._repo.semua("anggota")
 
     @property
     def daftar_absensi(self) -> list:
-        return list(self._daftar_absensi)
+        return self._repo.semua("absensi")
 
+    # ---------- tambah ----------
     def tambah_kegiatan(self, kegiatan: Kegiatan) -> None:
         if kegiatan is None:
             raise ValueError("Kegiatan tidak boleh kosong.")
-        if any(k.id_kegiatan == kegiatan.id_kegiatan for k in self._daftar_kegiatan):
+        if any(k.id_kegiatan == kegiatan.id_kegiatan for k in self.daftar_kegiatan):
             raise ValueError(f"ID kegiatan '{kegiatan.id_kegiatan}' sudah dipakai.")
-        self._daftar_kegiatan.append(kegiatan)
+        self._repo.tambah("kegiatan", kegiatan)
 
     def tambah_divisi(self, divisi: Divisi) -> None:
         if divisi is None:
             raise ValueError("Divisi tidak boleh kosong.")
-        if any(d.id_divisi == divisi.id_divisi for d in self._daftar_divisi):
+        if any(d.id_divisi == divisi.id_divisi for d in self.daftar_divisi):
             raise ValueError(f"ID divisi '{divisi.id_divisi}' sudah dipakai.")
-        self._daftar_divisi.append(divisi)
+        self._repo.tambah("divisi", divisi)
 
     def tambah_anggota(self, anggota: Anggota) -> None:
         if anggota is None:
             raise ValueError("Anggota tidak boleh kosong.")
-        if anggota.divisi not in self._daftar_divisi:
+        if anggota.divisi not in self.daftar_divisi:
             raise ValueError("Divisi anggota belum terdaftar.")
-        if any(a.id_anggota == anggota.id_anggota for a in self._daftar_anggota):
+        if any(a.id_anggota == anggota.id_anggota for a in self.daftar_anggota):
             raise ValueError(f"ID anggota '{anggota.id_anggota}' sudah dipakai.")
-        self._daftar_anggota.append(anggota)
+        self._repo.tambah("anggota", anggota)
         anggota.divisi.tambah_anggota(anggota)
 
-    def catat_absensi(self, kegiatan: Kegiatan, anggota: Anggota, status: str) -> Absensi:
-        if kegiatan not in self._daftar_kegiatan:
-            raise ValueError("Kegiatan belum terdaftar.")
-        if anggota not in self._daftar_anggota:
-            raise ValueError("Anggota belum terdaftar.")
-        for absensi in self._daftar_absensi:
+    # ---------- absensi ----------
+    def _cari_absensi(self, kegiatan: Kegiatan, anggota: Anggota):
+        for absensi in self.daftar_absensi:
             if absensi.kegiatan is kegiatan and absensi.anggota is anggota:
-                absensi.ubah_status(status)
                 return absensi
+        return None
+
+    def catat_absensi(self, kegiatan: Kegiatan, anggota: Anggota, status: str) -> Absensi:
+        if kegiatan not in self.daftar_kegiatan:
+            raise ValueError("Kegiatan belum terdaftar.")
+        if anggota not in self.daftar_anggota:
+            raise ValueError("Anggota belum terdaftar.")
+        absensi = self._cari_absensi(kegiatan, anggota)
+        if absensi is not None:
+            absensi.ubah_status(status)
+            return absensi
         absensi_baru = Absensi(kegiatan, anggota, status)
-        self._daftar_absensi.append(absensi_baru)
+        self._repo.tambah("absensi", absensi_baru)
         return absensi_baru
 
-    def rekap_absensi(self, kegiatan: Kegiatan) -> dict:
-        if kegiatan not in self._daftar_kegiatan:
+    def ubah_absensi(self, kegiatan: Kegiatan, anggota: Anggota, status_baru: str) -> Absensi:
+        absensi = self._cari_absensi(kegiatan, anggota)
+        if absensi is None:
+            raise ValueError("Absensi tidak ditemukan.")
+        absensi.ubah_status(status_baru)
+        return absensi
+
+    def hapus_absensi(self, kegiatan: Kegiatan, anggota: Anggota) -> None:
+        absensi = self._cari_absensi(kegiatan, anggota)
+        if absensi is None:
+            raise ValueError("Absensi tidak ditemukan.")
+        self._repo.hapus("absensi", absensi)
+
+    # ---------- hapus ----------
+    def hapus_kegiatan(self, kegiatan: Kegiatan) -> None:
+        if kegiatan not in self.daftar_kegiatan:
             raise ValueError("Kegiatan belum terdaftar.")
-        daftar = []
-        jumlah = {status: 0 for status in Absensi.STATUS_VALID}
-        for absensi in self._daftar_absensi:
+        # absensi milik kegiatan ini ikut dihapus
+        for absensi in self.daftar_absensi:
             if absensi.kegiatan is kegiatan:
-                daftar.append((absensi.anggota.nama, absensi.status))
-                jumlah[absensi.status] += 1
-        return {"daftar": daftar, "jumlah": jumlah}
+                self._repo.hapus("absensi", absensi)
+        self._repo.hapus("kegiatan", kegiatan)
+
+    def hapus_divisi(self, divisi: Divisi) -> None:
+        if divisi not in self.daftar_divisi:
+            raise ValueError("Divisi belum terdaftar.")
+        if divisi.jumlah_anggota() > 0:
+            raise ValueError("Divisi masih punya anggota, tidak bisa dihapus.")
+        self._repo.hapus("divisi", divisi)
+
+    # ---------- rekap (logikanya ada di rekap.py) ----------
+    def rekap_absensi(self, kegiatan: Kegiatan) -> dict:
+        if kegiatan not in self.daftar_kegiatan:
+            raise ValueError("Kegiatan belum terdaftar.")
+        return modul_rekap.rekap_per_kegiatan(self.daftar_absensi, kegiatan)
 
     def rekap_per_divisi(self, kegiatan: Kegiatan = None) -> dict:
-        if kegiatan is not None and kegiatan not in self._daftar_kegiatan:
+        if kegiatan is not None and kegiatan not in self.daftar_kegiatan:
             raise ValueError("Kegiatan belum terdaftar.")
-        hasil = {}
-        for absensi in self._daftar_absensi:
-            if kegiatan is not None and absensi.kegiatan is not kegiatan:
-                continue
-            nama_divisi = absensi.anggota.divisi.nama_divisi
-            if nama_divisi not in hasil:
-                hasil[nama_divisi] = {status: 0 for status in Absensi.STATUS_VALID}
-            hasil[nama_divisi][absensi.status] += 1
-        return hasil
+        return modul_rekap.rekap_per_divisi(self.daftar_absensi, kegiatan)
 
 
 if __name__ == "__main__":
@@ -174,5 +201,30 @@ if __name__ == "__main__":
     salinan = sistem.daftar_anggota
     salinan.clear()
     assert len(sistem.daftar_anggota) == 2
+
+    # ---------- uji fitur M3: ubah dan hapus ----------
+    sistem.ubah_absensi(seminar, budi, "Sakit")
+    assert sistem.rekap_absensi(seminar)["jumlah"]["Sakit"] == 1
+
+    sistem.hapus_absensi(seminar, budi)
+    assert sistem.rekap_absensi(seminar)["daftar"] == [("Sari", "Hadir")]
+
+    try:
+        sistem.hapus_absensi(seminar, budi)
+    except ValueError as e:
+        print(f"OK ditolak (absensi sudah dihapus): {e}")
+    else:
+        raise AssertionError("Hapus absensi yang tidak ada seharusnya ditolak")
+
+    try:
+        sistem.hapus_divisi(humas)
+    except ValueError as e:
+        print(f"OK ditolak (divisi berisi anggota): {e}")
+    else:
+        raise AssertionError("Divisi berisi anggota seharusnya tidak bisa dihapus")
+
+    sistem.hapus_kegiatan(pleno)
+    assert pleno not in sistem.daftar_kegiatan
+    assert all(a.kegiatan is not pleno for a in sistem.daftar_absensi)
 
     print("Semua uji sistem_hadir.py lolos.")
