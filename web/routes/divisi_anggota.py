@@ -1,5 +1,5 @@
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
-
+from anggota import Anggota
 from divisi import Divisi
 
 bp = Blueprint("divisi_anggota", __name__)
@@ -18,7 +18,6 @@ def _cari_divisi(id_divisi):
 
 @bp.route("/divisi")
 def daftar_divisi():
-    # Template divisi.html dibuat Wishes
     return render_template("divisi.html", daftar_divisi=_sistem().daftar_divisi)
 
 
@@ -42,3 +41,24 @@ def hapus_divisi(id_divisi):
     except ValueError as e:
         flash(str(e), "error")
     return redirect(url_for("divisi_anggota.daftar_divisi"))
+@bp.route("/anggota")
+def daftar_anggota():
+    return render_template(
+        "anggota.html",
+        daftar_anggota=_sistem().daftar_anggota,
+        daftar_divisi=_sistem().daftar_divisi,
+    )
+
+
+@bp.route("/anggota/tambah", methods=["POST"])
+def tambah_anggota():
+    id_anggota = request.form.get("id_anggota", "").strip()
+    nama = request.form.get("nama", "").strip()
+    id_divisi = request.form.get("id_divisi", "").strip()
+    try:
+        divisi = _cari_divisi(id_divisi)
+        _sistem().tambah_anggota(Anggota(id_anggota, nama, divisi))
+        flash(f"Anggota '{nama}' berhasil ditambahkan.", "sukses")
+    except ValueError as e:
+        flash(str(e), "error")
+    return redirect(url_for("divisi_anggota.daftar_anggota"))
