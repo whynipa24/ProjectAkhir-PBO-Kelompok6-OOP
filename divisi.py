@@ -18,7 +18,7 @@ class Divisi:
     def id_divisi(self) -> str:
         return self._id_divisi
 
-   @property
+    @property
     def nama_divisi(self) -> str:
         return self._nama_divisi
     
