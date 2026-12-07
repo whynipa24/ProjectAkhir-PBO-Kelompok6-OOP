@@ -147,6 +147,22 @@ class SistemHadir:
             raise ValueError("Divisi masih punya anggota, tidak bisa dihapus.")
         self._repo.hapus("divisi", divisi)
 
+    def ubah_divisi(self, divisi: Divisi, nama_baru: str) -> None:
+        divisi.ubah_nama(nama_baru)
+        self._repo.perbarui("divisi", divisi)
+
+    def ubah_anggota(self, anggota: Anggota, nama_baru: str) -> None:
+        anggota.ubah_nama(nama_baru)
+        self._repo.perbarui("anggota", anggota)
+
+    def hapus_anggota(self, anggota: Anggota) -> None:
+        if anggota not in self.daftar_anggota:
+            raise ValueError("Anggota belum terdaftar.")
+        for absensi in self.daftar_absensi:
+            if absensi.anggota is anggota:
+                self._repo.hapus("absensi", absensi)
+        self._repo.hapus("anggota", anggota)
+
     def rekap_absensi(self, kegiatan: Kegiatan) -> dict:
         if kegiatan not in self.daftar_kegiatan:
             raise ValueError("Kegiatan belum terdaftar.")
