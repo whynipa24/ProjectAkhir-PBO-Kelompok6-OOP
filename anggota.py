@@ -31,6 +31,17 @@ class Anggota:
     def divisi(self) -> Divisi:
         return self._divisi
 
+    def ubah(self, nama: str, divisi: Divisi) -> None:
+        if not isinstance(nama, str) or not nama.strip():
+            raise ValueError("Nama anggota tidak boleh kosong.")
+        if divisi is None:
+            raise ValueError("Divisi anggota tidak boleh kosong.")
+        if divisi is not self._divisi:
+            self._divisi.hapus_anggota(self)
+            divisi.tambah_anggota(self)
+        self._nama = nama
+        self._divisi = divisi
+
     def info(self) -> str:
         return (
             f"ID: {self._id_anggota} | Nama: {self._nama} | "

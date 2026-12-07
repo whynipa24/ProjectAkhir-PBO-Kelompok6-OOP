@@ -32,6 +32,15 @@ class Divisi:
         if anggota not in self._daftar_anggota:
             self._daftar_anggota.append(anggota)
 
+    def hapus_anggota(self, anggota: Anggota) -> None:
+        if anggota in self._daftar_anggota:
+            self._daftar_anggota.remove(anggota)
+
+    def ubah_nama(self, nama_baru: str) -> None:
+        if not isinstance(nama_baru, str) or not nama_baru.strip():
+            raise ValueError("Nama divisi tidak boleh kosong.")
+        self._nama_divisi = nama_baru
+
     def jumlah_anggota(self) -> int:
         return len(self._daftar_anggota)
 
