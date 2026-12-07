@@ -25,3 +25,8 @@ class Repositori(ABC):
     @abstractmethod
     def hapus(self, koleksi: str, objek) -> None:
         """Hapus satu objek dari koleksi. ValueError kalau tidak ada."""
+
+    def perbarui(self, koleksi: str, objek) -> None:
+        """Simpan perubahan pada objek yang sudah ada. Bawaan: tidak melakukan apa-apa
+        (cukup untuk penyimpanan memori, karena objeknya sendiri yang berubah)."""
+        self.cek_koleksi(koleksi)
