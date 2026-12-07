@@ -29,6 +29,23 @@ class Kegiatan(ABC):
     def periode(self) -> str:
         return self._periode
 
+    def ubah(self, nama: str, tanggal: date, periode: str) -> None:
+        """Ubah data umum kegiatan. ID dan jenis kegiatan tidak berubah.
+
+        Semua data diperiksa dulu; kalau ada yang salah, tidak ada yang diubah.
+        """
+        nama = (nama or "").strip()
+        periode = (periode or "").strip()
+        if not nama:
+            raise ValueError("Nama kegiatan tidak boleh kosong.")
+        if not periode:
+            raise ValueError("Periode tidak boleh kosong.")
+        if not isinstance(tanggal, date):
+            raise TypeError("Tanggal harus berupa objek date.")
+        self._nama = nama
+        self._tanggal = tanggal
+        self._periode = periode
+
     @abstractmethod
     def lihat_detail(self) -> str:
         """Setiap jenis kegiatan wajib menampilkan detailnya sendiri."""
@@ -40,6 +57,19 @@ class EventHima(Kegiatan):
         if not kategori_event:
             raise ValueError("Kategori event tidak boleh kosong.")
         self._kategori_event = kategori_event
+
+    @property
+    def kategori_event(self) -> str:
+        return self._kategori_event
+
+    def ubah(self, nama, tanggal, periode, kategori_event=None) -> None:
+        if kategori_event is not None:
+            kategori_event = kategori_event.strip()
+            if not kategori_event:
+                raise ValueError("Kategori event tidak boleh kosong.")
+        super().ubah(nama, tanggal, periode)
+        if kategori_event is not None:
+            self._kategori_event = kategori_event
 
     def lihat_detail(self) -> str:
         return (f"[Event HIMA] {self._nama} | {self._tanggal:%d-%m-%Y} | "
@@ -55,6 +85,18 @@ class RapatPleno(Kegiatan):
         if not isinstance(urutan_pleno, int) or urutan_pleno < 1:
             raise ValueError("Urutan pleno harus bilangan bulat >= 1.")
         self._urutan_pleno = urutan_pleno
+
+    @property
+    def urutan_pleno(self) -> int:
+        return self._urutan_pleno
+
+    def ubah(self, nama, tanggal, periode, urutan_pleno=None) -> None:
+        if urutan_pleno is not None:
+            if not isinstance(urutan_pleno, int) or urutan_pleno < 1:
+                raise ValueError("Urutan pleno harus bilangan bulat >= 1.")
+        super().ubah(nama, tanggal, periode)
+        if urutan_pleno is not None:
+            self._urutan_pleno = urutan_pleno
 
     def lihat_detail(self) -> str:
         return (f"[Rapat Pleno] {self._nama} | {self._tanggal:%d-%m-%Y} | "
