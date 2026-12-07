@@ -1,0 +1,59 @@
+{% import "_ikon.html" as i %}
+{% set fn = (request.endpoint or "").split(".")[-1] %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block judul %}SI-HADIR{% endblock %} | SI-HADIR</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% block layout %}
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">{{ i.ikon("logo") }}</div>
+      <div class="brand-teks"><b>SI-HADIR</b><small>Sistem Absensi Kegiatan</small></div>
+    </div>
+    <nav class="menu">
+      <div class="menu-judul">Menu Utama</div>
+      <a href="{{ url_for('beranda') }}" class="{{ 'aktif' if fn == 'beranda' }}">{{ i.ikon("beranda") }} Beranda</a>
+      <div class="menu-judul">Data Master</div>
+      <a href="{{ url_for('divisi_anggota.daftar_divisi') }}" class="{{ 'aktif' if 'divisi' in fn and not fn.startswith('rekap') }}">{{ i.ikon("divisi") }} Divisi</a>
+      <a href="{{ url_for('divisi_anggota.daftar_anggota') }}" class="{{ 'aktif' if 'anggota' in fn }}">{{ i.ikon("anggota") }} Anggota</a>
+      <a href="{{ url_for('kegiatan.daftar_kegiatan') }}" class="{{ 'aktif' if 'kegiatan' in fn and not fn.startswith('rekap') }}">{{ i.ikon("kegiatan") }} Kegiatan</a>
+      <div class="menu-judul">Kehadiran</div>
+      <a href="{{ url_for('absensi_rekap.absensi') }}" class="{{ 'aktif' if fn.endswith('absensi') }}">{{ i.ikon("absensi") }} Absensi</a>
+      <a href="{{ url_for('absensi_rekap.rekap_divisi') }}" class="{{ 'aktif' if fn.startswith('rekap') }}">{{ i.ikon("rekap") }} Rekap Divisi</a>
+    </nav>
+    {% if pengguna %}
+    <div class="user-box">
+      <div class="avatar">{{ pengguna.username[:1]|upper }}</div>
+      <div class="user-info"><b>{{ pengguna.username }}</b><small>{{ pengguna.peran }}</small></div>
+      <form method="post" action="{{ url_for('auth.logout') }}"><button class="btn-keluar" type="submit">Keluar</button></form>
+    </div>
+    {% endif %}
+  </aside>
+
+  <div class="utama">
+    <header class="topbar">
+      <h1>{% block judul_halaman %}SI-HADIR{% endblock %}</h1>
+      <span class="tanggal">Sistem Informasi Absensi Kegiatan Organisasi</span>
+    </header>
+    <main class="konten">
+      {% with pesan = get_flashed_messages() %}
+        {% if pesan %}
+        <div class="flash-wrap">
+          {% for p in pesan %}<div class="flash">{{ i.ikon("peringatan") }}<span>{{ p }}</span></div>{% endfor %}
+        </div>
+        {% endif %}
+      {% endwith %}
+      {% block isi %}{% endblock %}
+    </main>
+    <footer class="footer">SI-HADIR &middot; Proyek PBO Python &middot; Universitas Jambi 2026</footer>
+  </div>
+</div>
+{% endblock %}
+</body>
+</html>

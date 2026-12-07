@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_ikon.html" as i %}
+{% block judul %}Beranda{% endblock %}
+{% block judul_halaman %}Beranda{% endblock %}
+{% block isi %}
+<section class="hero">
+  <h2>Halo, {{ pengguna.username }}!</h2>
+  <p>Selamat datang di SI-HADIR. Kelola data divisi, anggota, dan kegiatan, lalu catat kehadiran dalam satu tempat.</p>
+</section>
+
+<div class="stat-grid">
+  <div class="stat"><div class="stat-ikon">{{ i.ikon("divisi") }}</div><div><b>{{ jumlah_divisi }}</b><span>Divisi</span></div></div>
+  <div class="stat"><div class="stat-ikon">{{ i.ikon("anggota") }}</div><div><b>{{ jumlah_anggota }}</b><span>Anggota</span></div></div>
+  <div class="stat"><div class="stat-ikon">{{ i.ikon("kegiatan") }}</div><div><b>{{ jumlah_kegiatan }}</b><span>Kegiatan</span></div></div>
+</div>
+
+<div class="card">
+  <div class="card-judul"><h2>Pintasan</h2></div>
+  <div class="pintas">
+    <a href="{{ url_for('absensi_rekap.absensi') }}">{{ i.ikon("absensi") }} Catat Absensi</a>
+    <a href="{{ url_for('kegiatan.daftar_kegiatan') }}">{{ i.ikon("kegiatan") }} Daftar Kegiatan</a>
+    <a href="{{ url_for('divisi_anggota.daftar_anggota') }}">{{ i.ikon("anggota") }} Daftar Anggota</a>
+    <a href="{{ url_for('absensi_rekap.rekap_divisi') }}">{{ i.ikon("rekap") }} Rekap per Divisi</a>
+  </div>
+</div>
+{% endblock %}

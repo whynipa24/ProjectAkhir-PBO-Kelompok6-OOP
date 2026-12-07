@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "_ikon.html" as i %}
+{% block judul %}Kegiatan{% endblock %}
+{% block judul_halaman %}Data Kegiatan{% endblock %}
+{% block isi %}
+<div class="card">
+  <div class="card-judul">
+    <div><h2>Daftar Kegiatan</h2><p class="sub">Total {{ daftar_kegiatan|length }} kegiatan tercatat.</p></div>
+    {% if pengguna.boleh_kelola() %}
+    <a class="btn btn-utama" href="{{ url_for('kegiatan.tambah_kegiatan') }}">{{ i.ikon("tambah") }} Tambah Kegiatan</a>
+    {% endif %}
+  </div>
+  {% if daftar_kegiatan %}
+  <div class="tabel-wrap"><table class="tabel">
+    <thead><tr><th class="no">No</th><th>ID</th><th>Nama Kegiatan</th><th>Jenis</th><th>Tanggal</th><th>Periode</th><th class="kanan">Aksi</th></tr></thead>
+    <tbody>
+    {% for k in daftar_kegiatan %}
+      <tr>
+        <td class="no">{{ loop.index }}</td>
+        <td><span class="kode">{{ k.id_kegiatan }}</span></td>
+        <td><b>{{ k.nama }}</b></td>
+        <td><span class="badge-jenis">{{ k.__class__.__name__ }}</span></td>
+        <td>{{ k.tanggal.strftime('%d-%m-%Y') }}</td>
+        <td>{{ k.periode }}</td>
+        <td class="kanan"><div class="aksi" style="justify-content:flex-end">
+          <a class="btn btn-garis btn-kecil" href="{{ url_for('kegiatan.detail_kegiatan', id=k.id_kegiatan) }}">{{ i.ikon("lihat") }} Detail</a>
+          {% if pengguna.boleh_kelola() %}
+          <a class="btn btn-garis btn-kecil" href="{{ url_for('kegiatan.ubah_kegiatan', id=k.id_kegiatan) }}">{{ i.ikon("ubah") }} Ubah</a>
+          <form method="post" action="{{ url_for('kegiatan.hapus_kegiatan', id=k.id_kegiatan) }}" onsubmit="return confirm('Hapus kegiatan {{ k.nama }}? Absensinya ikut terhapus.')">
+            <button class="btn btn-bahaya btn-kecil" type="submit">{{ i.ikon("hapus") }} Hapus</button></form>
+          {% endif %}
+        </div></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}{{ i.kosong("Belum ada kegiatan.") }}{% endif %}
+</div>
+{% endblock %}

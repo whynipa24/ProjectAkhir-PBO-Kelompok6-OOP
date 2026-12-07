@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% import "_ikon.html" as i %}
+{% block judul %}Rekap Divisi{% endblock %}
+{% block judul_halaman %}Rekap Kehadiran per Divisi{% endblock %}
+{% block isi %}
+<div class="card">
+  <div class="card-judul"><div><h2>Ringkasan per Divisi</h2><p class="sub">Akumulasi status kehadiran seluruh anggota di tiap divisi.</p></div></div>
+  {% if rekap %}
+  <div class="tabel-wrap"><table class="tabel">
+    <thead><tr><th>Divisi</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Total</th><th style="min-width:200px">Proporsi</th></tr></thead>
+    <tbody>
+    {% for nama, j in rekap.items() %}
+      {% set total = j['Hadir'] + j['Izin'] + j['Sakit'] + j['Alpa'] %}
+      <tr>
+        <td><b>{{ nama }}</b></td>
+        <td>{{ i.badge_status('Hadir') }} {{ j['Hadir'] }}</td>
+        <td>{{ i.badge_status('Izin') }} {{ j['Izin'] }}</td>
+        <td>{{ i.badge_status('Sakit') }} {{ j['Sakit'] }}</td>
+        <td>{{ i.badge_status('Alpa') }} {{ j['Alpa'] }}</td>
+        <td><b>{{ total }}</b></td>
+        <td>
+          <div class="bar">
+            {% if total %}
+            {% for s in ['Hadir','Izin','Sakit','Alpa'] %}<i class="b-{{ s|lower }}" style="width:{{ (j[s] * 100 / total)|round(1) }}%"></i>{% endfor %}
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <div class="legend">
+    <span><i style="background:var(--hijau)"></i>Hadir</span><span><i style="background:var(--biru-500)"></i>Izin</span>
+    <span><i style="background:#F59E0B"></i>Sakit</span><span><i style="background:var(--merah)"></i>Alpa</span>
+  </div>
+  {% else %}{{ i.kosong("Belum ada data rekap.") }}{% endif %}
+</div>
+{% endblock %}
