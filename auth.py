@@ -1,5 +1,7 @@
 from functools import wraps
+
 from flask import abort, redirect, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
 
 def login_required(view_func):
     @wraps(view_func)
@@ -23,11 +25,6 @@ def admin_required(view_func):
         return view_func(*args, **kwargs)
 
     return wrapped_view
-
-from werkzeug.security import (
-    generate_password_hash,
-    check_password_hash,
-)
 
 def hash_password(password: str) -> str:
    
