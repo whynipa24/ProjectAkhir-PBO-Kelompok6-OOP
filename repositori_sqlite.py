@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import sqlite3
 from datetime import date
+from typing import ClassVar
 
 from absensi import Absensi
 from anggota import Anggota
 from divisi import Divisi
 from kegiatan import EventHima, RapatPleno
+from pengguna import Admin, Pengguna, Pengurus
 from repositori import Repositori
 
 
@@ -17,13 +19,22 @@ class RepositoriSQLite(Repositori):
     selalu dikembalikan (SistemHadir membandingkan objek dengan 'is').
     """
 
+    KELAS_PERAN: ClassVar[dict[str, type[Pengguna]]] = {
+        Pengguna.PERAN: Pengguna,
+        Pengurus.PERAN: Pengurus,
+        Admin.PERAN: Admin,
+    }
+
     def __init__(self, path_db: str = ":memory:"):
         self._conn = sqlite3.connect(path_db)
-        self._buat_tabel()
-        self._cache = {nama: [] for nama in self.KOLEKSI_VALID}
-        self._muat_semua()
+        try:
+            self._buat_tabel()
+            self._cache = {nama: [] for nama in self.KOLEKSI_VALID}
+            self._muat_semua()
+        except Exception:
+            self._conn.close()
+            raise
 
-    # ---------- skema ----------
     def _buat_tabel(self) -> None:
         self._conn.executescript(
             """
@@ -37,11 +48,16 @@ class RepositoriSQLite(Repositori):
             CREATE TABLE IF NOT EXISTS absensi (
                 id_kegiatan TEXT NOT NULL, id_anggota TEXT NOT NULL,
                 status TEXT NOT NULL, PRIMARY KEY (id_kegiatan, id_anggota));
+            CREATE TABLE IF NOT EXISTS pengguna (
+                id_pengguna INTEGER PRIMARY KEY,
+                nama TEXT NOT NULL,
+                username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                password_hash TEXT NOT NULL,
+                peran TEXT NOT NULL);
             """
         )
         self._conn.commit()
 
-    # ---------- baca dari database ke objek ----------
     def _muat_semua(self) -> None:
         c = self._conn
         divisi = {i: Divisi(i, n) for i, n in c.execute("SELECT id, nama FROM divisi")}
@@ -62,19 +78,32 @@ class RepositoriSQLite(Repositori):
             Absensi(kegiatan[k], anggota[a], s)
             for k, a, s in c.execute("SELECT id_kegiatan, id_anggota, status FROM absensi")
         ]
+        pengguna = []
+        for i, n, u, h, p in c.execute(
+            "SELECT id_pengguna, nama, username, password_hash, peran "
+            "FROM pengguna ORDER BY id_pengguna"
+        ):
+            kelas = self.KELAS_PERAN.get(p)
+            if kelas is None:
+                raise ValueError(f"Peran pengguna '{p}' tidak dikenal.")
+            pengguna.append(kelas(i, n, u, h))
         self._cache["divisi"] = list(divisi.values())
         self._cache["anggota"] = list(anggota.values())
         self._cache["kegiatan"] = list(kegiatan.values())
         self._cache["absensi"] = absensi
+        self._cache["pengguna"] = pengguna
 
-    # ---------- aturan Repositori ----------
     def semua(self, koleksi: str) -> list:
         self.cek_koleksi(koleksi)
         return list(self._cache[koleksi])
 
     def tambah(self, koleksi: str, objek) -> None:
         self.cek_koleksi(koleksi)
-        self._tulis(koleksi, objek)
+        try:
+            self._tulis(koleksi, objek, baru=True)
+        except sqlite3.IntegrityError as e:
+            self._conn.rollback()
+            raise ValueError("Data bentrok: ID atau nilai uniknya sudah dipakai.") from e
         self._cache[koleksi].append(objek)
         self._conn.commit()
 
@@ -90,14 +119,15 @@ class RepositoriSQLite(Repositori):
         self.cek_koleksi(koleksi)
         if not any(o is objek for o in self._cache[koleksi]):
             raise ValueError("Data tidak ditemukan.")
-        self._tulis(koleksi, objek)
+        self._tulis(koleksi, objek, baru=False)
         self._conn.commit()
 
     def tutup(self) -> None:
         self._conn.close()
 
-    # ---------- objek <-> baris tabel ----------
-    def _tulis(self, koleksi: str, o) -> None:
+    def _tulis(self, koleksi: str, o, baru: bool) -> None:
+        if koleksi == "pengguna" and o.id_pengguna is None:
+            raise ValueError("ID pengguna belum ditetapkan.")
         sql = {
             "divisi": ("INSERT OR REPLACE INTO divisi VALUES (?, ?)",
                        lambda: (o.id_divisi, o.nama_divisi)),
@@ -107,6 +137,12 @@ class RepositoriSQLite(Repositori):
                          lambda: self._baris_kegiatan(o)),
             "absensi": ("INSERT OR REPLACE INTO absensi VALUES (?, ?, ?)",
                         lambda: (o.kegiatan.id_kegiatan, o.anggota.id_anggota, o.status)),
+            "pengguna": (
+                "INSERT INTO pengguna VALUES (?, ?, ?, ?, ?)" if baru else
+                "UPDATE pengguna SET nama=?, username=?, password_hash=?, peran=? "
+                "WHERE id_pengguna=?",
+                lambda: (o.id_pengguna, o.nama, o.username, o.password_hash, o.peran) if baru
+                else (o.nama, o.username, o.password_hash, o.peran, o.id_pengguna)),
         }[koleksi]
         self._conn.execute(sql[0], sql[1]())
 
@@ -123,9 +159,11 @@ class RepositoriSQLite(Repositori):
             self._conn.execute(
                 "DELETE FROM absensi WHERE id_kegiatan=? AND id_anggota=?",
                 (o.kegiatan.id_kegiatan, o.anggota.id_anggota))
-        else:
-            kolom = {"divisi": o.id_divisi if koleksi == "divisi" else None,
-                     "anggota": o.id_anggota if koleksi == "anggota" else None,
-                     "kegiatan": o.id_kegiatan if koleksi == "kegiatan" else None}[koleksi]
-            self._conn.execute(f"DELETE FROM {koleksi} WHERE id=?", (kolom,))
-
+            return
+        kolom, nilai = {
+            "divisi": ("id", lambda: o.id_divisi),
+            "anggota": ("id", lambda: o.id_anggota),
+            "kegiatan": ("id", lambda: o.id_kegiatan),
+            "pengguna": ("id_pengguna", lambda: o.id_pengguna),
+        }[koleksi]
+        self._conn.execute(f"DELETE FROM {koleksi} WHERE {kolom}=?", (nilai(),))
