@@ -91,9 +91,10 @@ class RapatPleno(Kegiatan):
         return self._urutan_pleno
 
     def ubah(self, nama, tanggal, periode, urutan_pleno=None) -> None:
-        if urutan_pleno is not None:
-            if not isinstance(urutan_pleno, int) or urutan_pleno < 1:
-                raise ValueError("Urutan pleno harus bilangan bulat >= 1.")
+        if urutan_pleno is not None and (
+            not isinstance(urutan_pleno, int) or urutan_pleno < 1
+        ):
+            raise ValueError("Urutan pleno harus bilangan bulat >= 1.")
         super().ubah(nama, tanggal, periode)
         if urutan_pleno is not None:
             self._urutan_pleno = urutan_pleno
