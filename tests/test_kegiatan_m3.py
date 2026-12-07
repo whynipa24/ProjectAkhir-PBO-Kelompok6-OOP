@@ -9,7 +9,6 @@ setelah fiturnya masuk. Jumlah yang dilewati harus dicatat jujur di laporan.
 import importlib
 import os
 import sys
-import tempfile
 import types
 import unittest
 from datetime import date

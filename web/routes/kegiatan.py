@@ -11,10 +11,17 @@ Disesuaikan dengan SistemHadir di branch main:
 """
 from datetime import date
 
-from flask import (Blueprint, current_app, flash, redirect,
-                   render_template, request, url_for)
+from auth import wajib_admin, wajib_login  # dari auth.py (Wahyuni), ada di folder utama
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 
-from auth import wajib_admin, wajib_login   # dari auth.py (Wahyuni), ada di folder utama
 from kegiatan import EventHima, RapatPleno
 
 kegiatan_bp = Blueprint("kegiatan", __name__)
