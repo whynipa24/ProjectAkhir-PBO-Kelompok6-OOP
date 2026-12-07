@@ -58,6 +58,9 @@ class Pengguna:
     def peran(self) -> str:
         return self.PERAN
 
+    def boleh_kelola(self) -> bool:
+        return self.peran == "admin"
+
     def info(self) -> str:
         return f"{self._nama} ({self._username}) - {self.peran}"
 

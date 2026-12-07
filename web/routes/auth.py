@@ -40,7 +40,7 @@ def login():
     session["nama"] = pengguna.nama
 
     flash(f"Selamat datang, {pengguna.nama}!", "sukses")
-    return redirect(url_for("divisi_anggota.daftar_divisi"))
+    return redirect(url_for("beranda"))
 
 @bp.route("/logout", methods=["POST"])
 def logout():
