@@ -3,6 +3,7 @@ from functools import wraps
 from flask import abort, redirect, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
+
 def login_required(view_func):
     @wraps(view_func)
     def wrapped_view(*args, **kwargs):
