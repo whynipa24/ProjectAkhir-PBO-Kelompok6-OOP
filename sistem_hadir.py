@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import rekap as modul_rekap  # alias: supaya tidak tertimpa variabel 'rekap' di blok uji
+import rekap as modul_rekap
 from absensi import Absensi
+from pengguna import Pengguna
 from repositori_memori import RepositoriMemori
 
 if TYPE_CHECKING:
@@ -15,10 +16,8 @@ if TYPE_CHECKING:
 
 class SistemHadir:
     def __init__(self, repositori: Repositori | None = None):
-        # Kalau tidak diberi gudang, pakai gudang memori (perilaku M2 tetap sama)
         self._repo = repositori if repositori is not None else RepositoriMemori()
 
-    # ---------- daftar (selalu mengembalikan salinan) ----------
     @property
     def daftar_kegiatan(self) -> list:
         return self._repo.semua("kegiatan")
@@ -35,7 +34,10 @@ class SistemHadir:
     def daftar_absensi(self) -> list:
         return self._repo.semua("absensi")
 
-    # ---------- tambah ----------
+    @property
+    def daftar_pengguna(self) -> list:
+        return self._repo.semua("pengguna")
+
     def tambah_kegiatan(self, kegiatan: Kegiatan) -> None:
         if kegiatan is None:
             raise ValueError("Kegiatan tidak boleh kosong.")
@@ -50,6 +52,42 @@ class SistemHadir:
             raise ValueError(f"ID divisi '{divisi.id_divisi}' sudah dipakai.")
         self._repo.tambah("divisi", divisi)
 
+    def cari_pengguna_username(self, username: str) -> Pengguna | None:
+        """Cari pengguna berdasarkan username (huruf besar/kecil diabaikan).
+        Mengembalikan None bila tidak ada."""
+        if not isinstance(username, str):
+            raise TypeError("Username harus berupa teks.")
+        kunci = username.strip().casefold()
+        if not kunci:
+            return None
+        for pengguna in self.daftar_pengguna:
+            if pengguna.username.casefold() == kunci:
+                return pengguna
+        return None
+
+    def tambah_pengguna(self, pengguna: Pengguna) -> Pengguna:
+        """Simpan pengguna baru dan kembalikan objek yang tersimpan.
+        Bila id_pengguna None, ID diisi otomatis (urutan berikutnya), sehingga
+        gunakan objek hasil kembalian untuk mendapatkan ID-nya."""
+        if pengguna is None:
+            raise ValueError("Pengguna tidak boleh kosong.")
+        if not isinstance(pengguna, Pengguna):
+            raise TypeError("Pengguna harus berupa objek Pengguna.")
+        if self.cari_pengguna_username(pengguna.username) is not None:
+            raise ValueError(f"Username '{pengguna.username}' sudah dipakai.")
+        id_pengguna = pengguna.id_pengguna
+        daftar = self.daftar_pengguna
+        if id_pengguna is None:
+            id_pengguna = max((p.id_pengguna for p in daftar), default=0) + 1
+        elif any(p.id_pengguna == id_pengguna for p in daftar):
+            raise ValueError(f"ID pengguna '{id_pengguna}' sudah dipakai.")
+        if id_pengguna != pengguna.id_pengguna:
+            pengguna = type(pengguna)(
+                id_pengguna, pengguna.nama, pengguna.username, pengguna.password_hash
+            )
+        self._repo.tambah("pengguna", pengguna)
+        return pengguna
+
     def tambah_anggota(self, anggota: Anggota) -> None:
         if anggota is None:
             raise ValueError("Anggota tidak boleh kosong.")
@@ -60,7 +98,6 @@ class SistemHadir:
         self._repo.tambah("anggota", anggota)
         anggota.divisi.tambah_anggota(anggota)
 
-    # ---------- absensi ----------
     def _cari_absensi(self, kegiatan: Kegiatan, anggota: Anggota):
         for absensi in self.daftar_absensi:
             if absensi.kegiatan is kegiatan and absensi.anggota is anggota:
@@ -95,11 +132,9 @@ class SistemHadir:
             raise ValueError("Absensi tidak ditemukan.")
         self._repo.hapus("absensi", absensi)
 
-    # ---------- hapus ----------
     def hapus_kegiatan(self, kegiatan: Kegiatan) -> None:
         if kegiatan not in self.daftar_kegiatan:
             raise ValueError("Kegiatan belum terdaftar.")
-        # absensi milik kegiatan ini ikut dihapus
         for absensi in self.daftar_absensi:
             if absensi.kegiatan is kegiatan:
                 self._repo.hapus("absensi", absensi)
@@ -112,7 +147,6 @@ class SistemHadir:
             raise ValueError("Divisi masih punya anggota, tidak bisa dihapus.")
         self._repo.hapus("divisi", divisi)
 
-    # ---------- rekap (logikanya ada di rekap.py) ----------
     def rekap_absensi(self, kegiatan: Kegiatan) -> dict:
         if kegiatan not in self.daftar_kegiatan:
             raise ValueError("Kegiatan belum terdaftar.")
@@ -204,7 +238,6 @@ if __name__ == "__main__":
     salinan.clear()
     assert len(sistem.daftar_anggota) == 2
 
-    # ---------- uji fitur M3: ubah dan hapus ----------
     sistem.ubah_absensi(seminar, budi, "Sakit")
     assert sistem.rekap_absensi(seminar)["jumlah"]["Sakit"] == 1
 
@@ -228,5 +261,21 @@ if __name__ == "__main__":
     sistem.hapus_kegiatan(pleno)
     assert pleno not in sistem.daftar_kegiatan
     assert all(a.kegiatan is not pleno for a in sistem.daftar_absensi)
+
+    from pengguna import Admin, Pengurus
+
+    admin = sistem.tambah_pengguna(Admin(None, "Admin", "admin", "hash-admin"))
+    pengurus = sistem.tambah_pengguna(Pengurus(None, "Sari", "sari", "hash-sari"))
+    assert (admin.id_pengguna, pengurus.id_pengguna) == (1, 2)
+    assert sistem.cari_pengguna_username("ADMIN") is admin
+    assert sistem.cari_pengguna_username("tidak-ada") is None
+    assert [p.peran for p in sistem.daftar_pengguna] == ["admin", "pengurus"]
+    try:
+        sistem.tambah_pengguna(Pengurus(None, "Admin Palsu", "Admin", "hash-lain"))
+    except ValueError as e:
+        print(f"OK ditolak (username kembar): {e}")
+    else:
+        raise AssertionError("Username kembar seharusnya ditolak")
+    assert len(sistem.daftar_pengguna) == 2
 
     print("Semua uji sistem_hadir.py lolos.")
