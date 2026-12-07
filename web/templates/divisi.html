@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "_ikon.html" as i %}
+{% block judul %}Divisi{% endblock %}
+{% block judul_halaman %}Data Divisi{% endblock %}
+{% block isi %}
+<div class="card">
+  <div class="card-judul">
+    <div><h2>Daftar Divisi</h2><p class="sub">Total {{ daftar_divisi|length }} divisi terdaftar.</p></div>
+    {% if pengguna.boleh_kelola() %}
+    <a class="btn btn-utama" href="{{ url_for('divisi_anggota.tambah_divisi') }}">{{ i.ikon("tambah") }} Tambah Divisi</a>
+    {% endif %}
+  </div>
+  {% if daftar_divisi %}
+  <div class="tabel-wrap"><table class="tabel">
+    <thead><tr><th class="no">No</th><th>ID</th><th>Nama Divisi</th>{% if pengguna.boleh_kelola() %}<th class="kanan">Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for d in daftar_divisi %}
+      <tr>
+        <td class="no">{{ loop.index }}</td>
+        <td><span class="kode">{{ d.id_divisi }}</span></td>
+        <td><b>{{ d.nama_divisi }}</b></td>
+        {% if pengguna.boleh_kelola() %}
+        <td class="kanan"><div class="aksi" style="justify-content:flex-end">
+          <a class="btn btn-garis btn-kecil" href="{{ url_for('divisi_anggota.ubah_divisi', id=d.id_divisi) }}">{{ i.ikon("ubah") }} Ubah</a>
+          <form method="post" action="{{ url_for('divisi_anggota.hapus_divisi', id=d.id_divisi) }}" onsubmit="return confirm('Hapus divisi {{ d.nama_divisi }}?')">
+            <button class="btn btn-bahaya btn-kecil" type="submit">{{ i.ikon("hapus") }} Hapus</button></form>
+        </div></td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}{{ i.kosong("Belum ada divisi.") }}{% endif %}
+</div>
+{% endblock %}

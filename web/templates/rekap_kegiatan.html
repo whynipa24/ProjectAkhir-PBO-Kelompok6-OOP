@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "_ikon.html" as i %}
+{% block judul %}Rekap Kegiatan{% endblock %}
+{% block judul_halaman %}Rekap Kegiatan{% endblock %}
+{% block isi %}
+<div class="card">
+  <div class="card-judul">
+    <div><h2>{{ kegiatan.nama }}</h2><p class="sub">{{ kegiatan.tanggal.strftime('%d-%m-%Y') }} &middot; Periode {{ kegiatan.periode }}</p></div>
+    <a class="btn btn-garis" href="{{ url_for('kegiatan.detail_kegiatan', id=kegiatan.id_kegiatan) }}">{{ i.ikon("kembali") }} Detail Kegiatan</a>
+  </div>
+</div>
+
+<div class="status-grid">
+  {% for s in ['Hadir','Izin','Sakit','Alpa'] %}
+  <div class="status-kotak {{ s|lower }}"><b>{{ rekap.jumlah[s] }}</b><span>{{ s }}</span></div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <div class="card-judul"><h2>Daftar Kehadiran</h2></div>
+  {% if rekap.daftar %}
+  <div class="tabel-wrap"><table class="tabel">
+    <thead><tr><th class="no">No</th><th>ID</th><th>Nama Anggota</th><th>Divisi</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for anggota, status in rekap.daftar %}
+      <tr>
+        <td class="no">{{ loop.index }}</td>
+        {% if anggota is string %}
+        <td><span class="kode">-</span></td>
+        <td><b>{{ anggota }}</b></td>
+        <td>-</td>
+        {% else %}
+        <td><span class="kode">{{ anggota.id_anggota }}</span></td>
+        <td><b>{{ anggota.nama }}</b></td>
+        <td>{{ anggota.divisi.nama_divisi }}</td>
+        {% endif %}
+        <td>{{ i.badge_status(status) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}{{ i.kosong("Belum ada absensi untuk kegiatan ini.") }}{% endif %}
+</div>
+{% endblock %}

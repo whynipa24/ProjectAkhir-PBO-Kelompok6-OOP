@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "_ikon.html" as i %}
+{% block judul %}{{ 'Ubah' if divisi else 'Tambah' }} Divisi{% endblock %}
+{% block judul_halaman %}{{ 'Ubah' if divisi else 'Tambah' }} Divisi{% endblock %}
+{% block isi %}
+<div class="card">
+  <div class="card-judul"><h2>{{ 'Ubah data divisi' if divisi else 'Tambah divisi baru' }}</h2></div>
+  <form method="post" action="{{ url_for('divisi_anggota.ubah_divisi', id=divisi.id_divisi) if divisi else url_for('divisi_anggota.tambah_divisi') }}">
+    <div class="form-grid">
+      <div class="field"><label for="id_divisi">ID Divisi</label>
+        <input id="id_divisi" name="id_divisi" type="text" placeholder="contoh: D01" value="{{ divisi.id_divisi if divisi else '' }}" {{ 'readonly' if divisi else 'required' }}>
+        {% if divisi %}<span class="catatan">ID tidak dapat diubah.</span>{% endif %}</div>
+      <div class="field"><label for="nama">Nama Divisi</label>
+        <input id="nama" name="nama" type="text" placeholder="contoh: Kominfo" value="{{ divisi.nama_divisi if divisi else '' }}" required></div>
+    </div>
+    <div class="form-aksi">
+      <button class="btn btn-utama" type="submit">{{ i.ikon("simpan") }} Simpan</button>
+      <a class="btn btn-garis" href="{{ url_for('divisi_anggota.daftar_divisi') }}">{{ i.ikon("kembali") }} Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
