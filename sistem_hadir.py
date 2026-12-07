@@ -75,6 +75,7 @@ class SistemHadir:
         absensi = self._cari_absensi(kegiatan, anggota)
         if absensi is not None:
             absensi.ubah_status(status)
+            self._repo.perbarui("absensi", absensi)
             return absensi
         absensi_baru = Absensi(kegiatan, anggota, status)
         self._repo.tambah("absensi", absensi_baru)
@@ -85,6 +86,7 @@ class SistemHadir:
         if absensi is None:
             raise ValueError("Absensi tidak ditemukan.")
         absensi.ubah_status(status_baru)
+        self._repo.perbarui("absensi", absensi)
         return absensi
 
     def hapus_absensi(self, kegiatan: Kegiatan, anggota: Anggota) -> None:

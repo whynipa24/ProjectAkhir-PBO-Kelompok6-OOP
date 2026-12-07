@@ -67,7 +67,7 @@ class TestValidasiClassLain(unittest.TestCase):
     def test_kegiatan_tidak_valid(self):
         with self.assertRaises(ValueError):
             EventHima("", "Seminar", date(2026, 5, 10), "2026", "Seminar")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             EventHima("K01", "Seminar", "10-05-2026", "2026", "Seminar")
         with self.assertRaises(ValueError):
             EventHima("K01", "Seminar", date(2026, 5, 10), "2026", "")
