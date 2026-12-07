@@ -22,6 +22,17 @@ class Divisi:
     def nama_divisi(self) -> str:
         return self._nama_divisi
 
+    def ubah_nama(self, nama_baru: str) -> None:
+        if not isinstance(nama_baru, str):
+            raise TypeError("Nama divisi harus berupa teks.")
+
+        nama_baru = nama_baru.strip()
+
+        if not nama_baru:
+            raise ValueError("Nama divisi tidak boleh kosong.")
+
+        self._nama_divisi = nama_baru
+
     @property
     def daftar_anggota(self) -> tuple:
         return tuple(self._daftar_anggota)
@@ -35,11 +46,6 @@ class Divisi:
     def hapus_anggota(self, anggota: Anggota) -> None:
         if anggota in self._daftar_anggota:
             self._daftar_anggota.remove(anggota)
-
-    def ubah_nama(self, nama_baru: str) -> None:
-        if not isinstance(nama_baru, str) or not nama_baru.strip():
-            raise ValueError("Nama divisi tidak boleh kosong.")
-        self._nama_divisi = nama_baru
 
     def jumlah_anggota(self) -> int:
         return len(self._daftar_anggota)

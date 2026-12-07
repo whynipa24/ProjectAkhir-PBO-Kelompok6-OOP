@@ -11,7 +11,6 @@ Disesuaikan dengan SistemHadir di branch main:
 """
 from datetime import date
 
-from auth import wajib_admin, wajib_login  # dari auth.py (Wahyuni), ada di folder utama
 from flask import (
     Blueprint,
     current_app,
@@ -22,6 +21,7 @@ from flask import (
     url_for,
 )
 
+from auth import admin_required, login_required
 from kegiatan import EventHima, RapatPleno
 
 kegiatan_bp = Blueprint("kegiatan", __name__)
@@ -76,13 +76,13 @@ def _simpan_perubahan(kegiatan):
 
 
 @kegiatan_bp.route("/kegiatan")
-@wajib_login
+@login_required
 def daftar_kegiatan():
     return render_template("kegiatan.html", daftar_kegiatan=_semua_kegiatan())
 
 
 @kegiatan_bp.route("/kegiatan/tambah", methods=["GET", "POST"])
-@wajib_admin
+@admin_required
 def tambah_kegiatan():
     isian = {}
     if request.method == "POST":
@@ -110,7 +110,7 @@ def tambah_kegiatan():
 
 
 @kegiatan_bp.route("/kegiatan/<id>")
-@wajib_login
+@login_required
 def detail_kegiatan(id):
     try:
         kegiatan = _cari(id)
@@ -122,7 +122,7 @@ def detail_kegiatan(id):
 
 
 @kegiatan_bp.route("/kegiatan/<id>/ubah", methods=["GET", "POST"])
-@wajib_admin
+@admin_required
 def ubah_kegiatan(id):
     try:
         kegiatan = _cari(id)
@@ -151,7 +151,7 @@ def ubah_kegiatan(id):
 
 
 @kegiatan_bp.route("/kegiatan/<id>/hapus", methods=["POST"])
-@wajib_admin
+@admin_required
 def hapus_kegiatan(id):
     try:
         _sistem().hapus_kegiatan(_cari(id))
