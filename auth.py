@@ -3,6 +3,7 @@ from functools import wraps
 from flask import abort, redirect, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
+
 def login_required(view_func):
     @wraps(view_func)
     def wrapped_view(*args, **kwargs):
@@ -58,7 +59,7 @@ def verify_password(password_hash: str, password: str) -> bool:
 def masuk(sistem, username: str, password: str):
 
     if not isinstance(username, str) or not isinstance(password, str):
-        raise ValueError("Username atau password salah.")
+        raise TypeError("Username dan password harus berupa teks.")
 
     username = username.strip()
     pengguna = sistem.cari_pengguna_username(username)
