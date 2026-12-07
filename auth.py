@@ -1,8 +1,33 @@
+from functools import wraps
+from flask import abort, redirect, session, url_for
+
+def login_required(view_func):
+    @wraps(view_func)
+    def wrapped_view(*args, **kwargs):
+        if session.get("user_id") is None:
+            return redirect(url_for("auth.login"))
+
+        return view_func(*args, **kwargs)
+
+    return wrapped_view
+
+def admin_required(view_func):
+    @wraps(view_func)
+    def wrapped_view(*args, **kwargs):
+        if session.get("user_id") is None:
+            return redirect(url_for("auth.login"))
+
+        if session.get("peran") != "admin":
+            abort(403)
+
+        return view_func(*args, **kwargs)
+
+    return wrapped_view
+
 from werkzeug.security import (
     generate_password_hash,
     check_password_hash,
 )
-
 
 def hash_password(password: str) -> str:
    
@@ -13,7 +38,6 @@ def hash_password(password: str) -> str:
         raise ValueError("Password tidak boleh kosong.")
 
     return generate_password_hash(password)
-
 
 def verify_password(password_hash: str, password: str) -> bool:
 
