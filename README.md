@@ -3,9 +3,9 @@
 
 ## Deskripsi Proyek
 
-SI-HADIR merupakan aplikasi berbasis Python yang dikembangkan untuk membantu pengelolaan administrasi kehadiran anggota Himpunan Mahasiswa Program Studi Sistem Informasi (HIMA).
+SI-HADIR merupakan aplikasi berbasis web yang dikembangkan menggunakan Python dan Flask untuk membantu pengelolaan administrasi kehadiran anggota Himpunan Mahasiswa Program Studi Sistem Informasi (HIMA).
 
-Sistem ini dirancang untuk mempermudah pencatatan kehadiran anggota dalam berbagai kegiatan organisasi, seperti event HIMA dan rapat pleno. Pengelolaan data dilakukan berdasarkan anggota dan divisi sehingga informasi kehadiran dapat tersusun lebih terstruktur.
+Aplikasi ini dirancang untuk mempermudah pengelolaan data anggota, divisi, kegiatan organisasi, pencatatan absensi, serta rekapitulasi kehadiran. Data disimpan menggunakan database SQLite agar pengelolaan informasi lebih terstruktur dan berkelanjutan.
 
 ## Tujuan
 
@@ -17,33 +17,22 @@ Sistem ini dirancang untuk mempermudah pencatatan kehadiran anggota dalam berbag
 
 ## Fitur Sistem
 
-- Pengelolaan data anggota.
-- Pengelolaan data divisi.
-- Pengelolaan kegiatan HIMA dan rapat pleno.
-- Pencatatan dan perubahan status kehadiran anggota (Hadir, Izin, Sakit, Alpa).
-- Rekapitulasi absensi berdasarkan kegiatan.
-- Rekapitulasi absensi berdasarkan divisi.
-- Validasi data: masukan yang tidak valid ditolak dengan pesan kesalahan tanpa menghentikan program.
-
-## Menu Program
-
-| Menu | Fungsi |
-|---|---|
-| 1 | Tambah divisi |
-| 2 | Tambah anggota |
-| 3 | Tambah kegiatan (Event HIMA atau Rapat Pleno) |
-| 4 | Catat absensi |
-| 5 | Lihat daftar (divisi, anggota, atau kegiatan) |
-| 6 | Detail kegiatan |
-| 7 | Rekap absensi per kegiatan |
-| 8 | Rekap per divisi |
-| 0 | Keluar |
+- **Login dan Logout:** Mengatur akses pengguna ke dalam aplikasi.
+- **Pengelolaan Divisi:** Menambah, melihat, mengubah, dan menghapus data divisi.
+- **Pengelolaan Anggota:** Menambah, melihat, mengubah, dan menghapus data anggota.
+- **Pengelolaan Kegiatan:** Mengelola kegiatan HIMA dan rapat pleno.
+- **Pencatatan Absensi:** Mencatat status kehadiran anggota, yaitu Hadir, Izin, Sakit, dan Alpa.
+- **Rekapitulasi Absensi:** Menampilkan rekapitulasi kehadiran berdasarkan kegiatan dan divisi.
+- **Validasi Data:** Memeriksa masukan pengguna dan menampilkan pesan kesalahan apabila data tidak valid.
+- **Pembatasan Hak Akses:** Membedakan akses pengguna berdasarkan peran.
 
 ## Teknologi yang Digunakan
 
-- Bahasa Pemrograman: Python 3 (diuji pada versi 3.14.4)
+- Bahasa Pemrograman: Python
+- Framework Web: Flask
+- Database: SQLite
 - Konsep Pemrograman: Object-Oriented Programming (OOP)
-- Pengujian: unittest (bawaan Python)
+- Pengujian: Pytest
 - Platform Pengembangan: Visual Studio Code
 - Version Control: Git dan GitHub
 
@@ -52,45 +41,90 @@ Sistem ini dirancang untuk mempermudah pencatatan kehadiran anggota dalam berbag
 ```text
 ProjectAkhir-PBO-Kelompok6-OOP/
 │
+├── .github/
+│   └── workflows/
+│
+├── docs/
+│   └── screenshot/
+│
+├── tests/
+│   ├── test_absensi_ganda.py
+│   ├── test_fitur_normal.py
+│   ├── test_kegiatan_m3.py
+│   ├── test_pengguna_repositori.py
+│   ├── test_polimorfisme.py
+│   ├── test_repositori.py
+│   └── test_validasi.py
+│
+├── web/
+│   ├── routes/
+│   │   ├── absensi_rekap.py
+│   │   ├── auth.py
+│   │   ├── divisi_anggota.py
+│   │   └── kegiatan.py
+│   │
+│   ├── static/
+│   │   └── css/
+│   │       └── style.css
+│   │
+│   ├── templates/
+│   └── app.py
+│
 ├── absensi.py
 ├── anggota.py
+├── auth.py
 ├── divisi.py
 ├── kegiatan.py
-├── main.py
+├── pengguna.py
+├── repositori.py
+├── repositori_memori.py
+├── repositori_sqlite.py
 ├── sistem_hadir.py
-├── .gitignore
+├── seed.py
+├── main.py
+├── requirements.txt
 ├── README.md
-└── tests/
-    ├── __init__.py
-    ├── test_absensi_ganda.py
-    ├── test_fitur_normal.py
-    ├── test_polimorfisme.py
-    └── test_validasi.py
+└── si_hadir.db
 ```
 
-## Cara Menjalankan Program
+## Cara Menjalankan Aplikasi
 
-1. Pastikan Python sudah terpasang pada komputer (periksa dengan `python --version`).
+1. Pastikan Python sudah terpasang pada komputer.
 2. Clone repository SI-HADIR.
 3. Buka folder proyek melalui Visual Studio Code atau terminal.
-4. Jalankan program melalui perintah:
+4. Instal dependensi dengan perintah:
 
 ```bash
-python main.py
+pip install -r requirements.txt
 ```
 
-Program hanya memakai library standar Python, jadi tidak ada yang perlu dipasang.
-Data disimpan di memori, jadi hilang saat program ditutup.
+5. Jalankan aplikasi menggunakan perintah:
+
+```bash
+python -m web.app
+```
+
+6. Buka browser dan akses alamat:
+
+```text
+http://127.0.0.1:5000
+```
 
 ## Cara Menjalankan Pengujian
 
-Dari folder utama proyek, jalankan:
+Pengujian dilakukan menggunakan Pytest.
+
+Dari folder utama proyek, jalankan perintah:
 
 ```bash
-python -m unittest discover -v
+python -m pytest
 ```
 
-Pengujian terdiri dari 26 uji dalam empat berkas: fitur normal, validasi, polimorfisme, dan absensi ganda.
+Untuk menampilkan hasil pengujian secara lebih terperinci, gunakan:
+
+```bash
+python -m pytest -v
+```
 
 ## Anggota Kelompok 6
 
@@ -103,4 +137,6 @@ Pengujian terdiri dari 26 uji dalam empat berkas: fitur normal, validasi, polimo
 
 ## Status Pengembangan
 
-Proyek ini dikembangkan sebagai tugas akhir mata kuliah Pemrograman Berorientasi Objek (PBO) oleh Kelompok 6. Versi ini merupakan hasil Milestone 2. Penyimpanan data ke berkas atau database serta fitur login belum tersedia dan direncanakan pada pengembangan lanjutan.
+Proyek ini dikembangkan sebagai tugas akhir mata kuliah Pemrograman Berorientasi Objek (PBO) oleh Kelompok 6.
+
+Pada pengembangan Milestone 3, SI-HADIR dikembangkan menjadi aplikasi berbasis web menggunakan Flask dengan penyimpanan data SQLite, sistem autentikasi pengguna, serta pengelolaan data organisasi dan kehadiran anggota.
