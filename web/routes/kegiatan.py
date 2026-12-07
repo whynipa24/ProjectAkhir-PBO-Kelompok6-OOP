@@ -21,10 +21,7 @@ from flask import (
     url_for,
 )
 
-from auth import (  # dari auth.py (Wahyuni), ada di folder utama
-    admin_required,
-    login_required,
-)
+from auth import admin_required, login_required
 from kegiatan import EventHima, RapatPleno
 
 kegiatan_bp = Blueprint("kegiatan", __name__)
