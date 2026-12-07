@@ -9,7 +9,7 @@ from flask import (
     url_for,
 )
 
-from auth import verify_password
+from auth import masuk
 
 bp = Blueprint("auth", __name__)
 
@@ -28,11 +28,9 @@ def login():
         flash("Username dan password harus diisi.", "error")
         return render_template("login.html")
 
-    pengguna = _sistem().cari_pengguna_username(username)
-
-    if pengguna is None or not verify_password(
-        pengguna.password_hash, password
-    ):
+    try:
+        pengguna = masuk(_sistem(), username, password)
+    except ValueError:
         flash("Username atau password salah.", "error")
         return render_template("login.html")
 

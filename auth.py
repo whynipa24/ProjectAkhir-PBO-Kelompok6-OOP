@@ -14,6 +14,7 @@ def login_required(view_func):
 
     return wrapped_view
 
+
 def admin_required(view_func):
     @wraps(view_func)
     def wrapped_view(*args, **kwargs):
@@ -27,8 +28,8 @@ def admin_required(view_func):
 
     return wrapped_view
 
+
 def hash_password(password: str) -> str:
-   
     if not isinstance(password, str):
         raise TypeError("Password harus berupa teks.")
 
@@ -37,8 +38,8 @@ def hash_password(password: str) -> str:
 
     return generate_password_hash(password)
 
-def verify_password(password_hash: str, password: str) -> bool:
 
+def verify_password(password_hash: str, password: str) -> bool:
     if not isinstance(password_hash, str):
         return False
 
@@ -52,3 +53,20 @@ def verify_password(password_hash: str, password: str) -> bool:
         return check_password_hash(password_hash, password)
     except (ValueError, TypeError):
         return False
+
+
+
+def masuk(sistem, username: str, password: str):
+
+    if not isinstance(username, str) or not isinstance(password, str):
+        raise TypeError("Username dan password harus berupa teks.")
+
+    username = username.strip()
+    pengguna = sistem.cari_pengguna_username(username)
+
+    if pengguna is None or not verify_password(
+        pengguna.password_hash, password
+    ):
+        raise ValueError("Username atau password salah.")
+
+    return pengguna
