@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 from datetime import date
+from typing import ClassVar
 
 from absensi import Absensi
 from anggota import Anggota
@@ -18,7 +19,7 @@ class RepositoriSQLite(Repositori):
     selalu dikembalikan (SistemHadir membandingkan objek dengan 'is').
     """
 
-    KELAS_PERAN = {
+    KELAS_PERAN: ClassVar[dict[str, type[Pengguna]]] = {
         Pengguna.PERAN: Pengguna,
         Pengurus.PERAN: Pengurus,
         Admin.PERAN: Admin,
@@ -26,9 +27,13 @@ class RepositoriSQLite(Repositori):
 
     def __init__(self, path_db: str = ":memory:"):
         self._conn = sqlite3.connect(path_db)
-        self._buat_tabel()
-        self._cache = {nama: [] for nama in self.KOLEKSI_VALID}
-        self._muat_semua()
+        try:
+            self._buat_tabel()
+            self._cache = {nama: [] for nama in self.KOLEKSI_VALID}
+            self._muat_semua()
+        except Exception:
+            self._conn.close()
+            raise
 
     def _buat_tabel(self) -> None:
         self._conn.executescript(

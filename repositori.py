@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 class Repositori(ABC):
     """Aturan dasar 'gudang arsip' untuk SistemHadir."""
 
-    KOLEKSI_VALID = ("kegiatan", "divisi", "anggota", "absensi")
+    KOLEKSI_VALID = ("kegiatan", "divisi", "anggota", "absensi", "pengguna")
 
     @classmethod
     def cek_koleksi(cls, koleksi: str) -> None:
