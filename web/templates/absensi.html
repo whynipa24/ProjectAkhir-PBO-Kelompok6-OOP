@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% import "_ikon.html" as i %}
+{% block judul %}Absensi{% endblock %}
+{% block judul_halaman %}Absensi Kegiatan{% endblock %}
+{% block isi %}
+{% if pengguna.boleh_kelola() %}
+<div class="card">
+  <div class="card-judul"><div><h2>Catat Absensi</h2><p class="sub">Satu anggota hanya punya satu catatan per kegiatan. Mencatat ulang akan memperbarui statusnya.</p></div></div>
+  <form method="post" action="{{ url_for('absensi_rekap.absensi') }}">
+    <div class="form-grid">
+      <div class="field"><label for="id_kegiatan">Kegiatan</label>
+        <select id="id_kegiatan" name="id_kegiatan" required>
+          <option value="" disabled selected>Pilih kegiatan</option>
+          {% for k in daftar_kegiatan %}<option value="{{ k.id_kegiatan }}">{{ k.nama }} ({{ k.tanggal.strftime('%d-%m-%Y') }})</option>{% endfor %}
+        </select></div>
+      <div class="field"><label for="id_anggota">Anggota</label>
+        <select id="id_anggota" name="id_anggota" required>
+          <option value="" disabled selected>Pilih anggota</option>
+          {% for a in daftar_anggota %}<option value="{{ a.id_anggota }}">{{ a.nama }} - {{ a.divisi.nama_divisi }}</option>{% endfor %}
+        </select></div>
+      <div class="field"><label for="status">Status</label>
+        <select id="status" name="status" required>
+          {% for s in status_valid %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+        </select></div>
+    </div>
+    <div class="form-aksi"><button class="btn btn-utama" type="submit">{{ i.ikon("simpan") }} Simpan Absensi</button></div>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-judul"><div><h2>Riwayat Absensi</h2><p class="sub">Total {{ daftar_absensi|length }} catatan.</p></div></div>
+  {% if daftar_absensi %}
+  <div class="tabel-wrap"><table class="tabel">
+    <thead><tr><th class="no">No</th><th>Kegiatan</th><th>Anggota</th><th>Status</th>{% if pengguna.boleh_kelola() %}<th class="kanan">Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for ab in daftar_absensi %}
+      <tr>
+        <td class="no">{{ loop.index }}</td>
+        <td>{{ ab.kegiatan.nama }}</td>
+        <td><b>{{ ab.anggota.nama }}</b></td>
+        <td>{{ i.badge_status(ab.status) }}</td>
+        {% if pengguna.boleh_kelola() %}
+        <td class="kanan">
+          <form method="post" action="{{ url_for('absensi_rekap.hapus_absensi', id_kegiatan=ab.kegiatan.id_kegiatan, id_anggota=ab.anggota.id_anggota) }}" onsubmit="return confirm('Hapus catatan absensi ini?')" style="display:inline">
+            <button class="btn btn-bahaya btn-kecil" type="submit">{{ i.ikon("hapus") }} Hapus</button></form>
+        </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}{{ i.kosong("Belum ada catatan absensi.") }}{% endif %}
+</div>
+{% endblock %}

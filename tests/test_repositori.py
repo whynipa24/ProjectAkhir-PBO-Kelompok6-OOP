@@ -49,7 +49,9 @@ class UjiMemori(UjiKontrakRepositori, unittest.TestCase):
 
 class UjiSQLite(UjiKontrakRepositori, unittest.TestCase):
     def buat_repo(self):
-        return RepositoriSQLite(":memory:")
+        repo = RepositoriSQLite(":memory:")
+        self.addCleanup(repo.tutup)
+        return repo
 
     def test_data_bertahan_setelah_ditutup(self):
         with tempfile.TemporaryDirectory() as folder:

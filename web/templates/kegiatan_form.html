@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% import "_ikon.html" as i %}
+{% set isian = isian or {} %}
+{% set v_id = kegiatan.id_kegiatan if kegiatan else isian.get('id_kegiatan', '') %}
+{% set v_nama = kegiatan.nama if kegiatan else isian.get('nama', '') %}
+{% set v_tanggal = kegiatan.tanggal.isoformat() if kegiatan else isian.get('tanggal', '') %}
+{% set v_periode = kegiatan.periode if kegiatan else isian.get('periode', '') %}
+{% set v_kategori = (kegiatan.kategori_event|default('', true)) if kegiatan else isian.get('kategori_event', '') %}
+{% set v_urutan = (kegiatan.urutan_pleno|default('', true)) if kegiatan else isian.get('urutan_pleno', '') %}
+{% set v_jenis = kegiatan.__class__.__name__ if kegiatan else isian.get('jenis', '') %}
+{% block judul %}{{ 'Ubah' if kegiatan else 'Tambah' }} Kegiatan{% endblock %}
+{% block judul_halaman %}{{ 'Ubah' if kegiatan else 'Tambah' }} Kegiatan{% endblock %}
+{% block isi %}
+<div class="card">
+  <div class="card-judul"><h2>{{ 'Ubah data kegiatan' if kegiatan else 'Tambah kegiatan baru' }}</h2></div>
+  <form method="post" action="{{ url_for('kegiatan.ubah_kegiatan', id=kegiatan.id_kegiatan) if kegiatan else url_for('kegiatan.tambah_kegiatan') }}">
+    <div class="form-grid">
+      <div class="field"><label for="id_kegiatan">ID Kegiatan</label>
+        <input id="id_kegiatan" name="id_kegiatan" type="text" placeholder="contoh: K01" value="{{ v_id }}" {{ 'readonly' if kegiatan else 'required' }}>
+        {% if kegiatan %}<span class="catatan">ID tidak dapat diubah.</span>{% endif %}</div>
+      <div class="field"><label for="jenis">Jenis Kegiatan</label>
+        {% if kegiatan %}
+        <input id="jenis" type="text" value="{{ v_jenis }}" readonly>
+        <span class="catatan">Jenis kegiatan tidak dapat diubah.</span>
+        {% else %}
+        <select id="jenis" name="jenis" required>
+          <option value="" disabled {{ 'selected' if not v_jenis }}>Pilih jenis</option>
+          <option value="EventHima" {{ 'selected' if v_jenis == 'EventHima' }}>EventHima</option>
+          <option value="RapatPleno" {{ 'selected' if v_jenis == 'RapatPleno' }}>RapatPleno</option>
+        </select>
+        {% endif %}</div>
+      <div class="field"><label for="nama">Nama Kegiatan</label>
+        <input id="nama" name="nama" type="text" placeholder="Nama kegiatan" value="{{ v_nama }}" required></div>
+      <div class="field"><label for="tanggal">Tanggal</label>
+        <input id="tanggal" name="tanggal" type="date" value="{{ v_tanggal }}" required></div>
+      <div class="field"><label for="periode">Periode</label>
+        <input id="periode" name="periode" type="text" placeholder="contoh: 2026/2027" value="{{ v_periode }}" required></div>
+      <div class="field" id="kolom-kategori" style="display:none"><label for="kategori_event">Kategori Event</label>
+        <input id="kategori_event" name="kategori_event" type="text" placeholder="contoh: Seminar" value="{{ v_kategori }}"></div>
+      <div class="field" id="kolom-urutan" style="display:none"><label for="urutan_pleno">Rapat Pleno ke-</label>
+        <input id="urutan_pleno" name="urutan_pleno" type="number" min="1" step="1" placeholder="contoh: 1" value="{{ v_urutan }}"></div>
+    </div>
+    <div class="form-aksi">
+      <button class="btn btn-utama" type="submit">{{ i.ikon("simpan") }} Simpan</button>
+      <a class="btn btn-garis" href="{{ url_for('kegiatan.daftar_kegiatan') }}">{{ i.ikon("kembali") }} Batal</a>
+    </div>
+  </form>
+</div>
+<script>
+(function () {
+  var jenis = document.getElementById('jenis');
+  var kolomKategori = document.getElementById('kolom-kategori');
+  var kolomUrutan = document.getElementById('kolom-urutan');
+  function atur() {
+    var v = jenis.value;
+    var event = v === 'EventHima', pleno = v === 'RapatPleno';
+    kolomKategori.style.display = event ? '' : 'none';
+    kolomUrutan.style.display = pleno ? '' : 'none';
+    document.getElementById('kategori_event').required = event;
+    document.getElementById('urutan_pleno').required = pleno;
+  }
+  jenis.addEventListener('change', atur);
+  atur();
+})();
+</script>
+{% endblock %}

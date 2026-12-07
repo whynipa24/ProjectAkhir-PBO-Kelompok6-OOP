@@ -17,9 +17,8 @@ class TestValidasiAbsensi(unittest.TestCase):
 
     def test_status_tidak_valid_ditolak_di_constructor(self):
         for salah in ("Telat", "Alfa", "hadir", "", None):
-            with self.subTest(status=salah):
-                with self.assertRaises(ValueError):
-                    Absensi(self.seminar, self.kesi, salah)
+            with self.subTest(status=salah), self.assertRaises(ValueError):
+                Absensi(self.seminar, self.kesi, salah)
 
     def test_pesan_error_menyebut_status_yang_diizinkan(self):
         with self.assertRaises(ValueError) as ctx:
@@ -54,9 +53,8 @@ class TestValidasiClassLain(unittest.TestCase):
                  ("Nama kosong", ("A01", "   ", self.divisi)),
                  ("Divisi None", ("A01", "Kesi", None))]
         for label, args in kasus:
-            with self.subTest(kasus=label):
-                with self.assertRaises(ValueError):
-                    Anggota(*args)
+            with self.subTest(kasus=label), self.assertRaises(ValueError):
+                Anggota(*args)
 
     def test_divisi_kosong_ditolak(self):
         with self.assertRaises(ValueError):
@@ -94,9 +92,8 @@ class TestValidasiClassLain(unittest.TestCase):
                 seminar, Anggota("A99", "X", self.divisi), "Hadir")),
         ]
         for label, aksi in kasus:
-            with self.subTest(kasus=label):
-                with self.assertRaises(ValueError):
-                    aksi()
+            with self.subTest(kasus=label), self.assertRaises(ValueError):
+                aksi()
 
 
 if __name__ == "__main__":
