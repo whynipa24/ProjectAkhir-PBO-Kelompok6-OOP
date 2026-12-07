@@ -146,7 +146,7 @@ def _muat_blueprint_kegiatan():
 
     tiruan = types.ModuleType("auth")
 
-    def wajib_login(f):
+    def login_required(f):
         @wraps(f)
         def bungkus(*a, **k):
             if not session.get("peran"):
@@ -154,7 +154,7 @@ def _muat_blueprint_kegiatan():
             return f(*a, **k)
         return bungkus
 
-    def wajib_admin(f):
+    def admin_required(f):
         @wraps(f)
         def bungkus(*a, **k):
             if not session.get("peran"):
@@ -164,7 +164,7 @@ def _muat_blueprint_kegiatan():
             return f(*a, **k)
         return bungkus
 
-    tiruan.wajib_login, tiruan.wajib_admin = wajib_login, wajib_admin
+    tiruan.login_required, tiruan.admin_required = login_required, admin_required
     auth_asli = sys.modules.get("auth")
     route_lama = sys.modules.pop("web.routes.kegiatan", None)
     sys.modules["auth"] = tiruan
