@@ -6,7 +6,7 @@ from datetime import date
 from anggota import Anggota
 from divisi import Divisi
 from kegiatan import EventHima, RapatPleno
-from ..repositori_memori import RepositoriMemori
+from repositori_memori import RepositoriMemori
 from repositori_sqlite import RepositoriSQLite
 from sistem_hadir import SistemHadir
 
