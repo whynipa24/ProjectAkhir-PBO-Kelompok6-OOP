@@ -1,5 +1,5 @@
-import os
 import importlib
+import os
 import sqlite3
 import tempfile
 import unittest
