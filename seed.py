@@ -4,7 +4,7 @@ from pengguna import Admin
 
 def seed_admin(
     sistem,
-    id_pengguna: int,
+    id_pengguna: int | None,
     nama: str,
     username: str,
     password: str,
@@ -33,5 +33,4 @@ def seed_admin(
         password_hash=hash_password(password),
     )
 
-    sistem.tambah_pengguna(admin)
-    return admin
+    return sistem.tambah_pengguna(admin)
