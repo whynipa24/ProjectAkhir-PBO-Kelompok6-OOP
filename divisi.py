@@ -21,7 +21,7 @@ class Divisi:
     @property
     def nama_divisi(self) -> str:
         return self._nama_divisi
-    
+
     def ubah_nama(self, nama_baru: str) -> None:
         if not isinstance(nama_baru, str):
             raise TypeError("Nama divisi harus berupa teks.")
@@ -42,6 +42,10 @@ class Divisi:
             raise ValueError("Anggota tidak boleh kosong.")
         if anggota not in self._daftar_anggota:
             self._daftar_anggota.append(anggota)
+
+    def hapus_anggota(self, anggota: Anggota) -> None:
+        if anggota in self._daftar_anggota:
+            self._daftar_anggota.remove(anggota)
 
     def jumlah_anggota(self) -> int:
         return len(self._daftar_anggota)
