@@ -2,13 +2,16 @@ import os
 
 from flask import Flask
 
+from repositori_sqlite import RepositoriSQLite
 from sistem_hadir import SistemHadir
 
 
 def create_app(sistem=None):
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-ganti-nanti")
-    app.config["SISTEM"] = sistem if sistem is not None else SistemHadir()
+    if sistem is None:
+        sistem = SistemHadir(RepositoriSQLite("si_hadir.db"))
+    app.config["SISTEM"] = sistem
 
     from web.routes import divisi_anggota
     app.register_blueprint(divisi_anggota.bp)
@@ -17,4 +20,5 @@ def create_app(sistem=None):
 
 
 if __name__ == "__main__":
-    create_app().run(debug=True)
+    # threaded=False: koneksi SQLite hanya boleh dipakai di thread pembuatnya
+    create_app().run(debug=True, threaded=False)
