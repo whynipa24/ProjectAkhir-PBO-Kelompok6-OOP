@@ -26,6 +26,18 @@ class Anggota:
     @property
     def nama(self) -> str:
         return self._nama
+    
+    def ubah_nama(self, nama_baru: str) -> None:
+        if not isinstance(nama_baru, str):
+            raise TypeError("Nama anggota harus berupa teks.")
+
+        nama_baru = nama_baru.strip()
+
+        if not nama_baru:
+            raise ValueError("Nama anggota tidak boleh kosong.")
+
+        self._nama = nama_baru
+
 
     @property
     def divisi(self) -> Divisi:
