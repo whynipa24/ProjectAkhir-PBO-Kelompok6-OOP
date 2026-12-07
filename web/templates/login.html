@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_ikon.html" as i %}
+{% block judul %}Masuk{% endblock %}
+{% block layout %}
+<div class="login-halaman">
+  <section class="login-kiri">
+    <div class="brand-logo">{{ i.ikon("logo") }}</div>
+    <h1>SI-HADIR</h1>
+    <p>Sistem informasi absensi kegiatan organisasi. Catat kehadiran, kelola divisi dan anggota, serta lihat rekap secara cepat dan rapi.</p>
+  </section>
+  <section class="login-kanan">
+    <form class="login-form" method="post" action="{{ url_for('auth.login') }}">
+      <h2>Selamat datang</h2>
+      <p class="sub">Masuk dengan akun yang sudah terdaftar.</p>
+      {% with pesan = get_flashed_messages() %}
+        {% for p in pesan %}<div class="flash">{{ i.ikon("peringatan") }}<span>{{ p }}</span></div>{% endfor %}
+      {% endwith %}
+      <div class="field"><label for="username">Username</label>
+        <input id="username" name="username" type="text" placeholder="Masukkan username" autofocus required></div>
+      <div class="field"><label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="Masukkan password" required></div>
+      <button class="btn btn-utama" type="submit">Masuk</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

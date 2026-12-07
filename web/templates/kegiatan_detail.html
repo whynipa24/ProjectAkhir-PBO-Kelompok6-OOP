@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "_ikon.html" as i %}
+{% block judul %}Detail Kegiatan{% endblock %}
+{% block judul_halaman %}Detail Kegiatan{% endblock %}
+{% block isi %}
+<div class="card">
+  <div class="card-judul">
+    <div><h2>{{ kegiatan.nama }}</h2><p class="sub"><span class="badge-jenis">{{ kegiatan.__class__.__name__ }}</span></p></div>
+    <div class="aksi">
+      <a class="btn btn-garis" href="{{ url_for('absensi_rekap.rekap_kegiatan', id=kegiatan.id_kegiatan) }}">{{ i.ikon("rekap") }} Lihat Rekap</a>
+      {% if pengguna.boleh_kelola() %}
+      <a class="btn btn-garis" href="{{ url_for('kegiatan.ubah_kegiatan', id=kegiatan.id_kegiatan) }}">{{ i.ikon("ubah") }} Ubah</a>
+      <form method="post" action="{{ url_for('kegiatan.hapus_kegiatan', id=kegiatan.id_kegiatan) }}" onsubmit="return confirm('Hapus kegiatan ini? Absensinya ikut terhapus.')">
+        <button class="btn btn-bahaya" type="submit">{{ i.ikon("hapus") }} Hapus</button></form>
+      {% endif %}
+    </div>
+  </div>
+  <div class="detail-grid">
+    <div class="detail-item"><small>ID Kegiatan</small><b>{{ kegiatan.id_kegiatan }}</b></div>
+    <div class="detail-item"><small>Tanggal</small><b>{{ kegiatan.tanggal.strftime('%d-%m-%Y') }}</b></div>
+    <div class="detail-item"><small>Periode</small><b>{{ kegiatan.periode }}</b></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-judul"><h2>Informasi Rinci</h2></div>
+  {% if detail is mapping %}
+    <div class="detail-grid">
+    {% for kunci, nilai in detail.items() %}
+      <div class="detail-item"><small>{{ kunci }}</small><b>{{ nilai }}</b></div>
+    {% endfor %}
+    </div>
+  {% elif detail is string %}
+    <pre class="detail">{{ detail }}</pre>
+  {% else %}
+    <pre class="detail">{% for baris in detail %}{{ baris }}
+{% endfor %}</pre>
+  {% endif %}
+</div>
+<a class="btn btn-garis" href="{{ url_for('kegiatan.daftar_kegiatan') }}">{{ i.ikon("kembali") }} Kembali</a>
+{% endblock %}
