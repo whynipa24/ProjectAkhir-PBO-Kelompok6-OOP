@@ -1,7 +1,16 @@
-from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
+
 from anggota import Anggota
-from divisi import Divisi
 from auth import admin_required, login_required
+from divisi import Divisi
 
 bp = Blueprint('divisi_anggota', __name__)
 

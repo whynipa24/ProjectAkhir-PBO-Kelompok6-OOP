@@ -1,4 +1,15 @@
-from flask import Blueprint, current_app, flash, redirect, render_template, request, session, abort, url_for
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
+
 from absensi import Absensi
 from auth import admin_required, login_required
 

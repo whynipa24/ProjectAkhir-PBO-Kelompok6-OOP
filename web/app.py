@@ -1,5 +1,7 @@
 import os
-from flask import Flask, render_template, session, redirect, url_for
+
+from flask import Flask, redirect, render_template, session, url_for
+
 from auth import login_required
 from repositori_sqlite import RepositoriSQLite
 from sistem_hadir import SistemHadir
@@ -12,7 +14,7 @@ def create_app(sistem=None):
         sistem = SistemHadir(RepositoriSQLite('si_hadir.db'))
     app.config['SISTEM'] = sistem
 
-    from web.routes import auth, divisi_anggota, kegiatan, absensi_rekap
+    from web.routes import absensi_rekap, auth, divisi_anggota, kegiatan
     app.register_blueprint(auth.bp)
     app.register_blueprint(divisi_anggota.bp)
     app.register_blueprint(kegiatan.kegiatan_bp)
