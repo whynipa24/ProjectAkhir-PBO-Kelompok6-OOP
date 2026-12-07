@@ -13,7 +13,8 @@ def create_app(sistem=None):
         sistem = SistemHadir(RepositoriSQLite("si_hadir.db"))
     app.config["SISTEM"] = sistem
 
-    from web.routes import divisi_anggota
+    from web.routes import auth, divisi_anggota
+    app.register_blueprint(auth.bp)
     app.register_blueprint(divisi_anggota.bp)
 
     return app
