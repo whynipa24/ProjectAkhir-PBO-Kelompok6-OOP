@@ -58,7 +58,10 @@ def ubah_divisi(id):
     try:
         divisi = _cari_divisi(id)
         if request.method == 'POST':
-            _sistem().ubah_divisi(divisi, request.form.get('nama', '').strip())
+            _sistem().ubah_divisi(
+                divisi,
+                request.form.get('nama_divisi', request.form.get('nama', '')).strip()
+            )
             flash('Divisi berhasil diubah.', 'sukses')
             return redirect(url_for('divisi_anggota.daftar_divisi'))
         return render_template('divisi_form.html', divisi=divisi)
