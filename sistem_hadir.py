@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 import rekap as modul_rekap
@@ -37,6 +38,29 @@ class SistemHadir:
     @property
     def daftar_pengguna(self) -> list:
         return self._repo.semua("pengguna")
+
+    @staticmethod
+    def _id_berikutnya(prefiks: str, daftar: list, nama_atribut: str) -> str:
+        """Buat ID urutan berikutnya, misalnya A01, A02, ... (huruf awal tetap)."""
+        pola = re.compile(rf"{prefiks}(\d+)", re.IGNORECASE)
+        nomor = [
+            int(cocok.group(1))
+            for objek in daftar
+            if (cocok := pola.fullmatch(getattr(objek, nama_atribut)))
+        ]
+        return f"{prefiks}{max(nomor, default=0) + 1:02d}"
+
+    def buat_id_divisi(self) -> str:
+        """ID divisi berikutnya: D01, D02, ..."""
+        return self._id_berikutnya("D", self.daftar_divisi, "id_divisi")
+
+    def buat_id_anggota(self) -> str:
+        """ID anggota berikutnya: A01, A02, ..."""
+        return self._id_berikutnya("A", self.daftar_anggota, "id_anggota")
+
+    def buat_id_kegiatan(self) -> str:
+        """ID kegiatan berikutnya: K01, K02, ..."""
+        return self._id_berikutnya("K", self.daftar_kegiatan, "id_kegiatan")
 
     def tambah_kegiatan(self, kegiatan: Kegiatan) -> None:
         if kegiatan is None:

@@ -26,7 +26,10 @@ class RepositoriSQLite(Repositori):
     }
 
     def __init__(self, path_db: str = ":memory:"):
-        self._conn = sqlite3.connect(path_db)
+        # check_same_thread=False: Flask (mode debug) membuat objek di satu thread
+        # lalu melayani request di thread lain. Aman karena server berjalan
+        # dengan threaded=False, jadi akses ke database selalu bergantian.
+        self._conn = sqlite3.connect(path_db, check_same_thread=False)
         try:
             self._buat_tabel()
             self._cache = {nama: [] for nama in self.KOLEKSI_VALID}

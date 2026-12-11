@@ -62,10 +62,21 @@ a{color:var(--biru-600);text-decoration:none} a:hover{text-decoration:underline}
 .aksi{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .aksi form{margin:0}
 
-/* Flash */
-.flash-wrap{margin-bottom:20px}
-.flash{display:flex;gap:10px;align-items:flex-start;padding:13px 16px;border-radius:12px;background:var(--kuning-bg);color:#92400E;border:1px solid #FDE68A;margin-bottom:8px;font-weight:500}
-.flash svg{width:20px;height:20px;stroke:currentColor;flex-shrink:0;margin-top:1px}
+/* Popup notifikasi (tengah layar) */
+.popup-latar{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);animation:popup-muncul .18s ease-out}
+.popup-latar.popup-keluar{opacity:0;transition:opacity .18s ease}
+.popup{width:100%;max-width:380px;background:#fff;border-radius:18px;padding:30px 28px 26px;text-align:center;box-shadow:0 24px 60px rgba(15,23,42,.3);animation:popup-naik .22s ease-out}
+.popup-ikon{width:72px;height:72px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center}
+.popup-ikon svg{width:38px;height:38px;stroke:#fff}
+.popup-sukses .popup-ikon{background:var(--hijau);box-shadow:0 0 0 8px var(--hijau-bg)}
+.popup-gagal .popup-ikon{background:var(--merah);box-shadow:0 0 0 8px var(--merah-bg)}
+.popup h2{margin:0 0 6px;font-size:20px;color:var(--teks)}
+.popup p{margin:0 0 6px;color:var(--teks-pudar);font-size:14.5px}
+.popup .btn{margin-top:16px;min-width:110px;justify-content:center;color:#fff;border:0}
+.btn-sukses{background:var(--hijau)} .btn-sukses:hover{background:#15803D}
+.btn-gagal{background:var(--merah)} .btn-gagal:hover{background:#B91C1C}
+@keyframes popup-muncul{from{opacity:0}to{opacity:1}}
+@keyframes popup-naik{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
 
 /* Tabel */
 .tabel-wrap{overflow-x:auto;border:1px solid var(--garis);border-radius:12px}

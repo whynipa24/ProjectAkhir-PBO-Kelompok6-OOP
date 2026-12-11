@@ -8,8 +8,8 @@
   <form method="post" action="{{ url_for('divisi_anggota.ubah_divisi', id=divisi.id_divisi) if divisi else url_for('divisi_anggota.tambah_divisi') }}">
     <div class="form-grid">
       <div class="field"><label for="id_divisi">ID Divisi</label>
-        <input id="id_divisi" name="id_divisi" type="text" placeholder="contoh: D01" value="{{ divisi.id_divisi if divisi else '' }}" {{ 'readonly' if divisi else 'required' }}>
-        {% if divisi %}<span class="catatan">ID tidak dapat diubah.</span>{% endif %}</div>
+        <input id="id_divisi" type="text" value="{{ divisi.id_divisi if divisi else id_berikutnya }}" readonly>
+        <span class="catatan">{{ 'ID tidak dapat diubah.' if divisi else 'ID dibuat otomatis oleh sistem.' }}</span></div>
       <div class="field"><label for="nama">Nama Divisi</label>
         <input id="nama" name="nama" type="text" placeholder="contoh: Kominfo" value="{{ divisi.nama_divisi if divisi else '' }}" required></div>
     </div>

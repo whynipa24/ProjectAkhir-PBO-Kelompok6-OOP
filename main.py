@@ -73,7 +73,8 @@ def ringkas_jumlah(jumlah):
 
 
 def tambah_divisi(sistem):
-    id_divisi = input_teks("ID divisi   : ")
+    id_divisi = sistem.buat_id_divisi()
+    print(f"ID divisi    : {id_divisi} (otomatis)")
     nama = input_teks("Nama divisi : ")
     sistem.tambah_divisi(Divisi(id_divisi, nama))
     print("  Divisi berhasil ditambahkan.")
@@ -83,7 +84,8 @@ def tambah_anggota(sistem):
     divisi = pilih_dari_daftar("divisi", sistem.daftar_divisi, tampil_info)
     if divisi is None:
         return
-    id_anggota = input_teks("ID anggota   : ")
+    id_anggota = sistem.buat_id_anggota()
+    print(f"ID anggota   : {id_anggota} (otomatis)")
     nama = input_teks("Nama anggota : ")
     sistem.tambah_anggota(Anggota(id_anggota, nama, divisi))
     print("  Anggota berhasil ditambahkan.")
@@ -95,7 +97,8 @@ def tambah_kegiatan(sistem):
     if jenis not in ("1", "2"):
         print("  [!] Jenis tidak valid.")
         return
-    id_kegiatan = input_teks("ID kegiatan  : ")
+    id_kegiatan = sistem.buat_id_kegiatan()
+    print(f"ID kegiatan  : {id_kegiatan} (otomatis)")
     nama = input_teks("Nama kegiatan: ")
     tanggal = input_tanggal("Tanggal (dd-mm-yyyy): ")
     periode = input_teks("Periode      : ")

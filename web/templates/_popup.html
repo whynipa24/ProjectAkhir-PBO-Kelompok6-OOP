@@ -1,0 +1,41 @@
+{#- Popup notifikasi di tengah layar. Sukses = lingkaran hijau + centang, gagal = lingkaran merah + X.
+    Pesan diambil dari flash(): kategori "sukses" atau "error". -#}
+{% with pesan = get_flashed_messages(with_categories=true) %}
+{% if pesan %}
+{% set gagal = pesan | selectattr(0, "equalto", "error") | list %}
+{% set tampil = gagal if gagal else pesan %}
+{% set sukses = not gagal %}
+<div class="popup-latar" id="popup" role="dialog" aria-modal="true" aria-labelledby="popup-judul">
+  <div class="popup {{ 'popup-sukses' if sukses else 'popup-gagal' }}">
+    <div class="popup-ikon">
+      {% if sukses %}
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      {% else %}
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      {% endif %}
+    </div>
+    <h2 id="popup-judul">{{ 'Berhasil' if sukses else 'Gagal' }}</h2>
+    {% for kategori, teks in tampil %}<p>{{ teks }}</p>{% endfor %}
+    <button type="button" class="btn {{ 'btn-sukses' if sukses else 'btn-gagal' }}" id="popup-tutup">OK</button>
+  </div>
+</div>
+<script>
+(function () {
+  var popup = document.getElementById('popup');
+  var tombol = document.getElementById('popup-tutup');
+  var timer = null;
+  function tutup() {
+    if (!popup) return;
+    clearTimeout(timer);
+    popup.classList.add('popup-keluar');
+    setTimeout(function () { if (popup) { popup.remove(); popup = null; } }, 180);
+  }
+  tombol.addEventListener('click', tutup);
+  popup.addEventListener('click', function (e) { if (e.target === popup) tutup(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Enter') tutup(); });
+  tombol.focus();
+  {% if sukses %}timer = setTimeout(tutup, 2200);{% endif %}
+})();
+</script>
+{% endif %}
+{% endwith %}

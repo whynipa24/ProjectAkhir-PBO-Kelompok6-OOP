@@ -292,17 +292,17 @@ class TesWebKegiatan(unittest.TestCase):
     def test_tambah_event_hima_lewat_form(self):
         self._login("admin")
         r = self.klien.post("/kegiatan/tambah", data={
-            "jenis": "EventHima", "id_kegiatan": "K02", "nama": "Lomba",
+            "jenis": "EventHima", "nama": "Lomba",
             "tanggal": "2026-12-05", "periode": "2026/2027", "kategori_event": "Lomba"})
         self.assertEqual(r.status_code, 302)
         baru = self.sistem.daftar_kegiatan[-1]
         self.assertIsInstance(baru, EventHima)
-        self.assertEqual((baru.id_kegiatan, baru.kategori_event), ("K02", "Lomba"))
+        self.assertEqual((baru.id_kegiatan, baru.kategori_event), ("K02", "Lomba"))  # ID otomatis
 
     def test_tambah_rapat_pleno_lewat_form(self):
         self._login("admin")
         r = self.klien.post("/kegiatan/tambah", data={
-            "jenis": "RapatPleno", "id_kegiatan": "K03", "nama": "Pleno 2",
+            "jenis": "RapatPleno", "nama": "Pleno 2",
             "tanggal": "2026-12-06", "periode": "2026/2027", "urutan_pleno": "2"})
         self.assertEqual(r.status_code, 302)
         baru = self.sistem.daftar_kegiatan[-1]
@@ -312,13 +312,11 @@ class TesWebKegiatan(unittest.TestCase):
     def test_tambah_ditolak_tampil_pesan_dan_isian_tetap(self):
         self._login("admin")
         for data, pesan in [
-            ({"jenis": "EventHima", "id_kegiatan": "K01", "nama": "Dobel", "tanggal": "2026-12-05",
-              "periode": "2026/2027", "kategori_event": "Seminar"}, "sudah dipakai"),
-            ({"jenis": "RapatPleno", "id_kegiatan": "K09", "nama": "Pleno", "tanggal": "2026-12-05",
+            ({"jenis": "RapatPleno", "nama": "Pleno", "tanggal": "2026-12-05",
               "periode": "2026/2027", "urutan_pleno": "0"}, "bilangan bulat"),
-            ({"jenis": "EventHima", "id_kegiatan": "K09", "nama": "X", "tanggal": "",
+            ({"jenis": "EventHima", "nama": "X", "tanggal": "",
               "periode": "2026/2027", "kategori_event": "Seminar"}, "Tanggal tidak valid"),
-            ({"jenis": "", "id_kegiatan": "K09", "nama": "X", "tanggal": "2026-12-05",
+            ({"jenis": "", "nama": "X", "tanggal": "2026-12-05",
               "periode": "2026/2027"}, "Pilih jenis"),
         ]:
             r = self.klien.post("/kegiatan/tambah", data=data)

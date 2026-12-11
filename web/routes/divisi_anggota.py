@@ -44,12 +44,13 @@ def daftar_divisi():
 def tambah_divisi():
     if request.method == 'POST':
         try:
-            _sistem().tambah_divisi(Divisi(request.form.get('id_divisi', '').strip(), request.form.get('nama', request.form.get('nama_divisi', '')).strip()))
+            nama = request.form.get('nama', request.form.get('nama_divisi', '')).strip()
+            _sistem().tambah_divisi(Divisi(_sistem().buat_id_divisi(), nama))
             flash('Divisi berhasil ditambahkan.', 'sukses')
             return redirect(url_for('divisi_anggota.daftar_divisi'))
         except (ValueError, TypeError) as e:
             flash(str(e), 'error')
-    return render_template('divisi_form.html', divisi=None)
+    return render_template('divisi_form.html', divisi=None, id_berikutnya=_sistem().buat_id_divisi())
 
 
 @bp.route('/divisi/<id>/ubah', methods=['GET', 'POST'])
@@ -93,12 +94,13 @@ def tambah_anggota():
     if request.method == 'POST':
         try:
             divisi = _cari_divisi(request.form.get('id_divisi', '').strip())
-            _sistem().tambah_anggota(Anggota(request.form.get('id_anggota', '').strip(), request.form.get('nama', '').strip(), divisi))
+            _sistem().tambah_anggota(Anggota(_sistem().buat_id_anggota(), request.form.get('nama', '').strip(), divisi))
             flash('Anggota berhasil ditambahkan.', 'sukses')
             return redirect(url_for('divisi_anggota.daftar_anggota'))
         except (ValueError, TypeError) as e:
             flash(str(e), 'error')
-    return render_template('anggota_form.html', anggota=None, daftar_divisi=_sistem().daftar_divisi)
+    return render_template('anggota_form.html', anggota=None, daftar_divisi=_sistem().daftar_divisi,
+                           id_berikutnya=_sistem().buat_id_anggota())
 
 
 @bp.route('/anggota/<id>/ubah', methods=['GET', 'POST'])

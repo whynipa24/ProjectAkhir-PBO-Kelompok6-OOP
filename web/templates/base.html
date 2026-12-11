@@ -42,18 +42,12 @@
       <span class="tanggal">Sistem Informasi Absensi Kegiatan Organisasi</span>
     </header>
     <main class="konten">
-      {% with pesan = get_flashed_messages() %}
-        {% if pesan %}
-        <div class="flash-wrap">
-          {% for p in pesan %}<div class="flash">{{ i.ikon("peringatan") }}<span>{{ p }}</span></div>{% endfor %}
-        </div>
-        {% endif %}
-      {% endwith %}
       {% block isi %}{% endblock %}
     </main>
     <footer class="footer">SI-HADIR &middot; Proyek PBO Python &middot; Universitas Jambi 2026</footer>
   </div>
 </div>
 {% endblock %}
+{% include "_popup.html" %}
 </body>
 </html>

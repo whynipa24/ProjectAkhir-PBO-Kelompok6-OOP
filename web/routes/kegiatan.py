@@ -89,7 +89,7 @@ def tambah_kegiatan():
         isian = request.form.to_dict()
         try:
             jenis = isian.get("jenis", "")
-            id_kegiatan = isian.get("id_kegiatan", "").strip()
+            id_kegiatan = _sistem().buat_id_kegiatan()
             nama = isian.get("nama", "").strip()
             tanggal = _ke_tanggal(isian.get("tanggal"))
             periode = isian.get("periode", "").strip()
@@ -102,11 +102,12 @@ def tambah_kegiatan():
             else:
                 raise ValueError("Pilih jenis kegiatan terlebih dahulu.")
             _sistem().tambah_kegiatan(kegiatan)
-            flash("Kegiatan berhasil ditambahkan.")
+            flash("Kegiatan berhasil ditambahkan.", "sukses")
             return redirect(url_for("kegiatan.daftar_kegiatan"))
         except GALAT_DATA as e:
-            flash(str(e))
-    return render_template("kegiatan_form.html", kegiatan=None, isian=isian)
+            flash(str(e), "error")
+    return render_template("kegiatan_form.html", kegiatan=None, isian=isian,
+                           id_berikutnya=_sistem().buat_id_kegiatan())
 
 
 @kegiatan_bp.route("/kegiatan/<id>")
@@ -115,7 +116,7 @@ def detail_kegiatan(id):
     try:
         kegiatan = _cari(id)
     except ValueError as e:
-        flash(str(e))
+        flash(str(e), "error")
         return redirect(url_for("kegiatan.daftar_kegiatan"))
     return render_template("kegiatan_detail.html", kegiatan=kegiatan,
                            detail=kegiatan.lihat_detail())
@@ -127,7 +128,7 @@ def ubah_kegiatan(id):
     try:
         kegiatan = _cari(id)
     except ValueError as e:
-        flash(str(e))
+        flash(str(e), "error")
         return redirect(url_for("kegiatan.daftar_kegiatan"))
     if request.method == "POST":
         try:
@@ -143,10 +144,10 @@ def ubah_kegiatan(id):
             else:
                 kegiatan.ubah(nama, tanggal, periode)
             _simpan_perubahan(kegiatan)
-            flash("Kegiatan berhasil diubah.")
+            flash("Kegiatan berhasil diubah.", "sukses")
             return redirect(url_for("kegiatan.daftar_kegiatan"))
         except GALAT_DATA as e:
-            flash(str(e))
+            flash(str(e), "error")
     return render_template("kegiatan_form.html", kegiatan=kegiatan, isian={})
 
 
@@ -155,7 +156,7 @@ def ubah_kegiatan(id):
 def hapus_kegiatan(id):
     try:
         _sistem().hapus_kegiatan(_cari(id))
-        flash("Kegiatan dan absensinya berhasil dihapus.")
+        flash("Kegiatan dan absensinya berhasil dihapus.", "sukses")
     except GALAT_DATA as e:
-        flash(str(e))
+        flash(str(e), "error")
     return redirect(url_for("kegiatan.daftar_kegiatan"))

@@ -16,8 +16,8 @@
   <form method="post" action="{{ url_for('kegiatan.ubah_kegiatan', id=kegiatan.id_kegiatan) if kegiatan else url_for('kegiatan.tambah_kegiatan') }}">
     <div class="form-grid">
       <div class="field"><label for="id_kegiatan">ID Kegiatan</label>
-        <input id="id_kegiatan" name="id_kegiatan" type="text" placeholder="contoh: K01" value="{{ v_id }}" {{ 'readonly' if kegiatan else 'required' }}>
-        {% if kegiatan %}<span class="catatan">ID tidak dapat diubah.</span>{% endif %}</div>
+        <input id="id_kegiatan" type="text" value="{{ v_id if kegiatan else id_berikutnya }}" readonly>
+        <span class="catatan">{{ 'ID tidak dapat diubah.' if kegiatan else 'ID dibuat otomatis oleh sistem.' }}</span></div>
       <div class="field"><label for="jenis">Jenis Kegiatan</label>
         {% if kegiatan %}
         <input id="jenis" type="text" value="{{ v_jenis }}" readonly>
